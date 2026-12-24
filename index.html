@@ -7,6 +7,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./garden.css">
+  <link rel="stylesheet" href="./kids-view.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -122,6 +123,9 @@
   </div>
 
   <main>
+    <button id="leave-kids-view" type="button" aria-label="Leave kids' view">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4V9H4M15 4V9H20M9 20V15H4M15 20V15H20"/></svg>
+    </button>
     <header>
       <h1>Quiet Voices</h1>
       <p class="intro">Listens to the room and plays a sound when voices get too loud.</p>
@@ -202,7 +206,13 @@
         <span id="limit-number" class="number" aria-hidden="true">60</span>
       </div>
     </section>
-    <button id="start" type="button" disabled>Start</button>
+    <div class="actions">
+      <button id="start" type="button" disabled>Start</button>
+      <button id="kids-view" class="secondary" type="button">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg>
+        Kids' view
+      </button>
+    </div>
     <section class="panel garden-panel" aria-label="Garden">
       <div id="garden" role="img">
         <svg id="rainbow" viewBox="0 0 300 118">
@@ -267,7 +277,14 @@
           <path class="ground" d="M0 66Q150 61 300 66V78H0Z"/>
         </svg>
       </div>
-      <button id="grow" class="secondary" type="button">Grow a flower</button>
+      <button id="grow" class="secondary" type="button">
+        <!-- Only in the kids' view, instead of the words. -->
+        <svg class="seed-picture" aria-hidden="true" viewBox="20 87 60 60">
+          <path fill="url(#seed-shading)" d="M50 96C65 109 67 136 50 138C33 136 35 109 50 96Z"/>
+          <path class="seed-shine" d="M43.5 114Q40.5 120 42 126"/>
+        </svg>
+        <span>Grow a flower</span>
+      </button>
       <button id="new-garden" class="secondary" type="button" hidden>Start a new garden</button>
     </section>
     <section class="panel settings" aria-labelledby="settings-title">

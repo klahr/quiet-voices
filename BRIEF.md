@@ -33,6 +33,14 @@ A simple web page for a phone that listens through the microphone and plays a so
   - Five flowers fill the garden. The page then shows a calm celebration, and the parent can start a new garden after confirming.
   - No scores per child, countdowns, streaks or penalties: one microphone can't tell who was loud.
 
+- A kids' view, opened with a button on the normal page, that shows only pictures and colors:
+  - The scene fills the screen, with the plant large in the middle and the five spots below it, or the celebration when the garden is full. No text, meter, settings or Start/Stop.
+  - Between rounds, a large seed to tap does the same as "Grow a flower". Each flower needs its own tap. Starting a new garden is only possible on the normal page.
+  - Opening it starts listening if needed, but not a round. Opening and closing it never interrupts listening or a round.
+  - It uses the browser's fullscreen where that is allowed, and otherwise fills the page. Leaving fullscreen, Esc or a small icon in the corner closes it.
+  - If listening can't start or stops, the normal page comes back with the message.
+  - It isn't saved: a reload opens the normal page.
+
 ## Visual direction
 - A calm storybook garden with a polished control panel. The status and the plant are the heroes; Start/Stop is the only strong button, and Auto and the alert sound are in Settings below.
 - The state colors the whole landscape: neutral dawn when idle, light green when quiet, dark red when loud. Quiet and loud also differ clearly in brightness, for color-blind people.

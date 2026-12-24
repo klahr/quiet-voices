@@ -330,12 +330,40 @@ button:disabled {
   outline-offset: 3px;
 }
 
-#start {
+.actions {
   grid-area: start;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.actions button {
   min-height: 3.5rem;
   border-radius: var(--radius-round);
   box-shadow: var(--shadow-panel);
+}
+
+#start {
+  flex: 1;
   font-size: var(--text-large);
+}
+
+#kids-view {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The meter and the slider. */

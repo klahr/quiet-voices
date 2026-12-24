@@ -30,7 +30,7 @@
 /* With a small sun, except when it is too loud. */
 :root:not([data-state="loud"]) #plant {
   background:
-    radial-gradient(circle at 74% 14%, #ffe9a3 1.2rem, rgb(255 240 190 / 0.45) 1.3rem 1.9rem, transparent 2rem),
+    radial-gradient(circle at var(--sun-place, 74% 14%), #ffe9a3 1.2rem, rgb(255 240 190 / 0.45) 1.3rem 1.9rem, transparent 2rem),
     linear-gradient(var(--window-top), var(--window-bottom));
 }
 

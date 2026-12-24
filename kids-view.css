@@ -1,0 +1,164 @@
+/* The kids' view: only pictures and colors. Loaded last, because it replaces
+   the layouts of the normal page. */
+
+#leave-kids-view,
+.seed-picture {
+  display: none;
+}
+
+[data-view="kids"] {
+  /* The space inside the safe area and the margins. */
+  --wide: calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --high: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  /* The row of spots is 300 wide and 78 high. */
+  --garden-width: min(var(--wide), 90dvh, 44rem);
+  --plant-size: min(var(--wide), var(--high) - 0.26 * var(--garden-width) - var(--space-4));
+  --seed-size: calc(0.7 * var(--plant-size));
+  overflow: hidden;
+}
+
+[data-view="kids"] main {
+  grid-template: "plant" auto "garden" auto / auto;
+  align-content: space-evenly;
+  justify-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  padding:
+    calc(var(--space-4) + env(safe-area-inset-top))
+    calc(var(--space-4) + env(safe-area-inset-right))
+    calc(var(--space-4) + env(safe-area-inset-bottom))
+    calc(var(--space-4) + env(safe-area-inset-left));
+}
+
+/* Not displayed, so that a keyboard or screen reader can't reach them. */
+[data-view="kids"] :is(header > :not(#status), .control, .actions, .settings, #new-garden) {
+  display: none;
+}
+
+/* Only for screen readers. */
+[data-view="kids"] :is(header, #grow span) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+[data-view="kids"] #leave-kids-view {
+  position: fixed;
+  z-index: 1;
+  top: calc(var(--space-2) + env(safe-area-inset-top));
+  left: calc(var(--space-2) + env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: var(--touch-size);
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+/* Round, so that much of the green or red scene stays visible around it. */
+[data-view="kids"] #plant {
+  --sun-place: 72% 24%;
+  width: var(--plant-size);
+  height: var(--plant-size);
+  border-radius: 50%;
+}
+
+/* Its garden and button take their own places on the page. */
+[data-view="kids"] .garden-panel {
+  display: contents;
+}
+
+[data-view="kids"] #garden {
+  grid-area: garden;
+  width: var(--garden-width);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-panel);
+}
+
+/* The seed to tap, in the place of the plant. */
+[data-view="kids"] #grow:not([hidden]) {
+  grid-area: plant;
+  display: grid;
+  place-items: center;
+  width: var(--seed-size);
+  height: var(--seed-size);
+  padding: 0;
+  border: 0.4rem solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(var(--window-top), var(--window-bottom));
+  box-shadow: var(--shadow-panel), var(--shadow-raised);
+}
+
+[data-view="kids"] .seed-picture {
+  display: block;
+  width: 70%;
+}
+
+[data-view="kids"][data-state="quiet"] .seed-picture {
+  animation: invite 2s ease-in-out infinite alternate;
+}
+
+@keyframes invite {
+  to { transform: scale(1.08); }
+}
+
+/* After a round, the seed is next to the finished flower. */
+[data-view="kids"][data-garden="plant"] {
+  --seed-size: 6.5rem;
+}
+
+/* The celebration gets the whole view. */
+[data-view="kids"][data-garden="full"] {
+  --garden-width: min(var(--wide), 1.8 * var(--high), 60rem);
+}
+
+[data-view="kids"][data-garden="full"] main {
+  grid-template: "garden" auto / auto;
+}
+
+[data-view="kids"][data-garden="full"] #garden {
+  height: min(var(--high), 0.75 * var(--garden-width));
+}
+
+[data-view="kids"] #garden #rainbow {
+  width: 80%;
+  margin-bottom: -12%;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  [data-view="kids"][data-garden="plant"]:has(#grow:not([hidden])) {
+    --plant-size: min(var(--wide), var(--high) - 0.26 * var(--garden-width) - var(--seed-size) - 2 * var(--space-4));
+  }
+
+  [data-view="kids"][data-garden="plant"]:has(#grow:not([hidden])) main {
+    grid-template: "plant" auto "grow" auto "garden" auto / auto;
+  }
+
+  [data-view="kids"][data-garden="plant"] #grow:not([hidden]) {
+    grid-area: grow;
+  }
+}
+
+@media not all and (max-aspect-ratio: 4/3) {
+  [data-view="kids"][data-garden="plant"] {
+    --seed-size: min(max(6.5rem, 0.35 * var(--plant-size)), (var(--wide) - var(--plant-size)) / 2 - var(--space-5));
+  }
+
+  [data-view="kids"][data-garden="plant"] #grow:not([hidden]) {
+    align-self: center;
+    margin-left: calc(var(--plant-size) + var(--seed-size) + 2 * var(--space-5));
+  }
+}
+
+@media (orientation: landscape) {
+  /* Leaves room for the icon in the corner. */
+  [data-view="kids"][data-garden="full"] {
+    --garden-width: min(var(--wide) - 2 * var(--touch-size), 1.8 * var(--high), 60rem);
+  }
+}

@@ -2,6 +2,7 @@ import { createAlert } from './alert.js';
 import { createAuto, effectiveLimit } from './auto.js';
 import { createGarden } from './garden.js';
 import { showGarden } from './garden-view.js';
+import { createKidsView } from './kids-view.js';
 import { INTERRUPTED_MESSAGE, SCREEN_NOTE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
@@ -21,6 +22,8 @@ const autoSwitch = document.getElementById('auto');
 const growButton = document.getElementById('grow');
 const newGardenButton = document.getElementById('new-garden');
 const clearDialog = document.getElementById('clear-garden');
+const kidsViewButton = document.getElementById('kids-view');
+const leaveKidsViewButton = document.getElementById('leave-kids-view');
 
 // Stops the microphone. Null when not listening.
 let stopMicrophone = null;
@@ -39,6 +42,13 @@ const screenLock = createWakeLock({
   onChange: (ok) => {
     screenNote.textContent = ok ? '' : SCREEN_NOTE;
   },
+});
+
+const kidsView = createKidsView({
+  document,
+  element: document.documentElement,
+  isStarting: () => startButton.disabled,
+  onChange: showKidsView,
 });
 
 function showLevel(level) {
@@ -118,6 +128,8 @@ function showStopped(message) {
   startButton.textContent = 'Start';
   showState('idle', message);
   showLevel(0);
+  // The message is on the normal page.
+  kidsView.leave();
 }
 
 async function start() {
@@ -150,6 +162,20 @@ async function start() {
   }
 }
 
+function startIfNeeded() {
+  // The Start button is disabled while listening is already starting.
+  if (!stopMicrophone && !startButton.disabled) start();
+}
+
+// kids-view.css does the rest.
+function showKidsView(open) {
+  document.documentElement.dataset.view = open ? 'kids' : 'normal';
+  window.scrollTo(0, 0);
+  // The button that was used is no longer displayed.
+  (open ? leaveKidsViewButton : kidsViewButton).focus({ preventScroll: true });
+  if (open) startIfNeeded();
+}
+
 startButton.addEventListener('click', () => {
   if (stopMicrophone) {
     stopMicrophone();
@@ -174,9 +200,11 @@ growButton.addEventListener('click', () => {
   showGarden(garden.state());
   // The button can be below the edge of the screen, and the plant is at the top.
   window.scrollTo(0, 0);
-  // The Start button is disabled while listening is already starting.
-  if (!stopMicrophone && !startButton.disabled) start();
+  startIfNeeded();
 });
+
+kidsViewButton.addEventListener('click', kidsView.enter);
+leaveKidsViewButton.addEventListener('click', kidsView.leave);
 
 // Not `confirm`, which would stop the page from listening while it is open.
 newGardenButton.addEventListener('click', () => {
