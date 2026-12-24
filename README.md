@@ -4,6 +4,8 @@ A web page for a phone that listens through the microphone and plays a sound whe
 
 The page is under construction. It listens, turns green or red, and plays a sound when it stays too loud: a built-in chime or a sound file from the phone, which never leaves it. It keeps the screen awake while listening. An experimental Auto switch tries to be more sensitive to voices that sound far away.
 
+The parent can also tap **Grow a flower** to start a shared game: a flower grows while voices stay under the limit, and five flowers fill the garden.
+
 ## Run
 
 There is nothing to install or build. With Python 3:

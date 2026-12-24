@@ -7,15 +7,56 @@
   <!-- Empty icon, so browsers don't ask for a missing favicon.ico. -->
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./garden.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <main>
     <h1>Quiet Voices</h1>
-    <p>Listens to the room and plays a sound when voices get too loud.</p>
+    <p class="intro">Listens to the room and plays a sound when voices get too loud.</p>
     <p id="screen-note" role="status"></p>
     <p id="status" role="status"></p>
     <div class="levels">
+      <svg id="plant" role="img" viewBox="0 0 100 150">
+        <g class="droop">
+          <g class="sway">
+            <g class="stage is-seed">
+              <path class="seed" d="M50 94C66 108 68 136 50 138C32 136 34 108 50 94Z"/>
+              <path class="seed-shine" d="M44 112Q41 119 43 126"/>
+            </g>
+            <g class="stage is-sprout">
+              <path class="stem" d="M50 134V104"/>
+              <path class="leaf" d="M50 106C46 90 34 86 24 88C26 100 38 108 50 106Z"/>
+              <path class="leaf" d="M50 106C54 90 66 86 76 88C74 100 62 108 50 106Z"/>
+            </g>
+            <g class="stage is-leaves">
+              <path class="stem" d="M50 134V66"/>
+              <path class="leaf" d="M50 122C42 102 22 98 8 102C14 118 34 126 50 122Z"/>
+              <path class="leaf" d="M50 122C58 102 78 98 92 102C86 118 66 126 50 122Z"/>
+              <path class="leaf" d="M50 92C44 74 28 70 16 73C20 88 36 96 50 92Z"/>
+              <path class="leaf" d="M50 92C56 74 72 70 84 73C80 88 64 96 50 92Z"/>
+              <path class="leaf" d="M50 70C40 60 42 46 50 38C58 46 60 60 50 70Z"/>
+            </g>
+            <g class="stage is-bud">
+              <path class="stem" d="M50 134V56"/>
+              <path class="leaf" d="M50 124C42 104 22 100 8 104C14 120 34 128 50 124Z"/>
+              <path class="leaf" d="M50 124C58 104 78 100 92 104C86 120 66 128 50 124Z"/>
+              <path class="petal" d="M50 60C30 52 34 26 50 12C66 26 70 52 50 60Z"/>
+              <path class="leaf" d="M50 64C32 60 30 46 32 36C40 40 46 46 50 54C54 46 60 40 68 36C70 46 68 60 50 64Z"/>
+            </g>
+            <g class="stage is-bloom">
+              <path class="stem" d="M50 134V50"/>
+              <path class="leaf" d="M50 126C42 106 22 102 8 106C14 122 34 130 50 126Z"/>
+              <path class="leaf" d="M50 126C58 106 78 102 92 106C86 122 66 130 50 126Z"/>
+              <g class="head">
+                <use href="#flower" x="5" y="0" width="90" height="90"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <!-- Wider and lower than the picture, for when its panel has another shape. -->
+        <path class="soil" d="M-400 150V136Q50 122 500 136V600H-400Z"/>
+      </svg>
       <div class="column">
         <span id="level-label">Level</span>
         <div id="meter" role="meter" aria-labelledby="level-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -39,6 +80,73 @@
       <button id="start" type="button" disabled>Start</button>
       <button id="test-sound" class="secondary" type="button" disabled>Test sound</button>
     </div>
+    <div id="garden" role="img">
+      <svg id="rainbow" viewBox="0 0 300 118">
+        <path stroke="#ef4444" d="M30 124A120 114 0 0 1 270 124"/>
+        <path stroke="#f97316" d="M39 124A111 105 0 0 1 261 124"/>
+        <path stroke="#facc15" d="M48 124A102 96 0 0 1 252 124"/>
+        <path stroke="#22c55e" d="M57 124A93 87 0 0 1 243 124"/>
+        <path stroke="#3b82f6" d="M66 124A84 78 0 0 1 234 124"/>
+        <path stroke="#8b5cf6" d="M75 124A75 69 0 0 1 225 124"/>
+      </svg>
+      <svg viewBox="0 0 300 76">
+        <!-- Also used by the large plant. -->
+        <symbol id="flower" viewBox="-30 -30 60 60">
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(0)"/>
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(60)"/>
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(120)"/>
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(180)"/>
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(240)"/>
+          <ellipse class="petal" cx="0" cy="-17" rx="9" ry="12" transform="rotate(300)"/>
+          <circle class="flower-middle" r="9"/>
+        </symbol>
+        <g class="spot" data-color="0">
+          <circle class="hole" cx="30" cy="32" r="21"/>
+          <g class="flower">
+            <path class="stem" d="M30 66V32"/>
+            <use href="#flower" x="5" y="5" width="50" height="50"/>
+          </g>
+        </g>
+        <g class="spot" data-color="1">
+          <circle class="hole" cx="90" cy="32" r="21"/>
+          <g class="flower">
+            <path class="stem" d="M90 66V32"/>
+            <use href="#flower" x="65" y="5" width="50" height="50"/>
+          </g>
+        </g>
+        <g class="spot" data-color="2">
+          <circle class="hole" cx="150" cy="32" r="21"/>
+          <g class="flower">
+            <path class="stem" d="M150 66V32"/>
+            <use href="#flower" x="125" y="5" width="50" height="50"/>
+          </g>
+        </g>
+        <g class="spot" data-color="3">
+          <circle class="hole" cx="210" cy="32" r="21"/>
+          <g class="flower">
+            <path class="stem" d="M210 66V32"/>
+            <use href="#flower" x="185" y="5" width="50" height="50"/>
+          </g>
+        </g>
+        <g class="spot" data-color="4">
+          <circle class="hole" cx="270" cy="32" r="21"/>
+          <g class="flower">
+            <path class="stem" d="M270 66V32"/>
+            <use href="#flower" x="245" y="5" width="50" height="50"/>
+          </g>
+        </g>
+        <path class="soil" d="M0 62H300V76H0Z"/>
+      </svg>
+    </div>
+    <button id="grow" type="button">Grow a flower</button>
+    <button id="new-garden" class="secondary" type="button" hidden>Start a new garden</button>
+    <dialog id="clear-garden" aria-labelledby="clear-garden-text">
+      <p id="clear-garden-text">Start a new garden? This removes all five flowers.</p>
+      <form method="dialog">
+        <button value="keep">Keep the flowers</button>
+        <button class="secondary" value="clear">Remove the flowers</button>
+      </form>
+    </dialog>
     <div class="sound">
       <p>Alert sound: <strong id="sound-name">Default sound</strong></p>
       <div class="sound-buttons">

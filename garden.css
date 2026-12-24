@@ -1,0 +1,262 @@
+/* The pictures have their own light background, so that they are equally clear
+   on the green and the red page. */
+#plant,
+#garden {
+  --leaf: #15803d;
+  --soil: #78350f;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #e0f2fe;
+}
+
+#plant {
+  display: none;
+  flex: 1;
+  min-width: 0;
+}
+
+[data-garden="plant"] #plant {
+  display: block;
+}
+
+#garden svg {
+  display: block;
+  width: 100%;
+}
+
+[data-color="0"] { --petal: #ec4899; }
+[data-color="1"] { --petal: #facc15; }
+[data-color="2"] { --petal: #7c3aed; }
+[data-color="3"] { --petal: #f97316; }
+[data-color="4"] { --petal: #2563eb; }
+
+.petal {
+  fill: var(--petal);
+  stroke: #1f2937;
+  stroke-width: 1;
+}
+
+.flower-middle {
+  fill: #fef3c7;
+  stroke: #1f2937;
+  stroke-width: 1;
+}
+
+.stem {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: var(--leaf);
+}
+
+.soil {
+  fill: var(--soil);
+}
+
+.seed {
+  fill: #d97706;
+  stroke: #451a03;
+  stroke-width: 2;
+}
+
+.seed-shine {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Empty and filled spots. */
+.hole {
+  fill: #fff;
+  stroke: #64748b;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
+
+.spot .flower,
+.spot.filled .hole {
+  display: none;
+}
+
+.spot.filled .flower {
+  display: inline;
+}
+
+/* One drawing for each stage. */
+.stage {
+  display: none;
+}
+
+[data-stage="seed"] .stage.is-seed,
+[data-stage="sprout"] .stage.is-sprout,
+[data-stage="leaves"] .stage.is-leaves,
+[data-stage="bud"] .stage.is-bud,
+[data-stage="bloom"] .stage.is-bloom {
+  display: inline;
+  animation: appear 1.5s ease-out;
+}
+
+/* The plant bends from where it meets the soil, at the bottom of the stem. */
+.droop,
+.sway,
+.stage {
+  transform-origin: 50px 132px;
+}
+
+/* Small and slow on purpose: a funny droop would be a reason to shout. */
+.droop {
+  transition: transform 2s ease-in-out;
+}
+
+.drooping .droop {
+  transform: rotate(12deg) scaleY(0.88);
+}
+
+/* Moves gently only while it is quiet, which is when the plant grows. */
+.sway {
+  animation: sway 6s ease-in-out infinite alternate paused;
+}
+
+[data-state="quiet"] .sway {
+  animation-play-state: running;
+}
+
+.is-bloom .head {
+  transform-origin: 50px 45px;
+  animation: open 3s ease-out;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes sway {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+@keyframes open {
+  from { transform: scale(0.3); }
+}
+
+/* While there is a plant or a full garden, the pictures get the space of the
+   introduction, and the meter and slider become narrower. */
+[data-garden="plant"] main,
+[data-garden="full"] main {
+  gap: 1rem;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+
+[data-garden="plant"] :is(h1, .intro),
+[data-garden="full"] :is(h1, .intro) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* Settings go below the garden, so that the Stop button and the garden stay on
+   a small screen. */
+[data-garden="plant"] :is(.auto, .sound),
+[data-garden="full"] :is(.auto, .sound) {
+  order: 1;
+}
+
+[data-garden="plant"] .levels {
+  gap: 0.5rem;
+}
+
+[data-garden="plant"] .column {
+  width: 3.5rem;
+}
+
+[data-garden="plant"] #meter {
+  width: 2.5rem;
+}
+
+[data-garden="plant"] #limit {
+  width: 3.5rem;
+}
+
+/* The celebration: the garden moves to the top, below a rainbow. */
+[data-garden="full"] #garden {
+  order: -1;
+}
+
+/* The feet of the rainbow end behind the flowers, which keeps the Stop button on
+   a small screen. */
+#garden #rainbow {
+  width: 80%;
+  margin: 0 auto -2rem;
+}
+
+[data-garden="full"] {
+  --slider-height: 11rem;
+}
+
+[data-garden="full"] #rainbow {
+  animation: fade-in 4s ease-out;
+}
+
+html:not([data-garden="full"]) #rainbow {
+  display: none;
+}
+
+#rainbow path {
+  fill: none;
+  stroke-width: 9;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+#clear-garden {
+  max-width: 20rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #fff;
+  color: #1f2937;
+  text-align: center;
+}
+
+#clear-garden::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+#clear-garden form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+#clear-garden button {
+  background: #1f2937;
+  color: #fff;
+  font-size: 1.125rem;
+}
+
+#clear-garden button.secondary {
+  border-color: #1f2937;
+  background: transparent;
+  color: #1f2937;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #plant *,
+  #garden * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

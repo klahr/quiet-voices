@@ -34,19 +34,20 @@ export function createAlert() {
   /**
    * Call this for every measured level. `soundPlaying` tells whether the page
    * itself is making a sound, which the microphone would hear.
-   * Returns `alert`, true when the alert sound should start now, and
-   * `tooLoud`, which stays unchanged while the microphone is ignored.
+   * Returns `alert`, true when the alert sound should start now, `ignored`,
+   * true while the microphone is ignored because of a sound, and `tooLoud`,
+   * which stays unchanged during that time.
    */
   function update({ level, limit, now, soundPlaying }) {
     if (soundPlaying) ignoreUntil = now + TAIL_MS;
     if (now < ignoreUntil) {
       loudSince = null;
-      return { alert: false, tooLoud };
+      return { alert: false, tooLoud, ignored: true };
     }
 
     if (level <= limit) {
       if (now - lastLoud >= CALM_MS) tooLoud = false;
-      return { alert: false, tooLoud };
+      return { alert: false, tooLoud, ignored: false };
     }
 
     // Also restarts the count if no levels arrived for a while.
@@ -59,7 +60,7 @@ export function createAlert() {
       lastAlert = now;
       loudSince = null;
     }
-    return { alert, tooLoud };
+    return { alert, tooLoud, ignored: false };
   }
 
   reset();

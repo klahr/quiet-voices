@@ -4,6 +4,7 @@ A simple web page for a phone that listens through the microphone and plays a so
 ## Users & purpose
 - A parent sets it up at home and leaves it running.
 - The goal is to remind children to speak more quietly.
+- The children are 5 to 7 years old. Many can't read yet, so what is meant for them must be understandable from pictures and colors alone, from across a room.
 - It runs mainly on a phone.
 - The children may move around the room while it listens.
 
@@ -23,10 +24,19 @@ A simple web page for a phone that listens through the microphone and plays a so
 - A big color change the children can see: green when quiet, red when too loud.
 - Keep the screen awake while listening, where the browser supports it.
 - Show a clear message if the microphone is blocked or listening stops.
+- A garden that rewards quiet voices, as a game the children share:
+  - The parent taps "Grow a flower" to begin a round. This also starts listening if needed. Alerts work without a round too.
+  - The flower grows from seed to bloom in 5 minutes of accumulated quiet time. Normal talking under the limit counts fully; silence is never worth more.
+  - Growth pauses while it is too loud, while a sound plays and while the page isn't listening. An alert also makes the plant droop a little until it is quiet again. It never dies or loses progress.
+  - The loud response stays dull and the quiet one delightful, so that children don't shout to trigger it.
+  - A bloom ends the round, so an empty room can't fill the garden.
+  - Five flowers fill the garden. The page then shows a calm celebration, and the parent can start a new garden after confirming.
+  - No scores per child, countdowns, streaks or penalties: one microphone can't tell who was loud.
 
 ## Data & storage
 - The limit and the custom sound are saved for next time, only on the phone.
 - The custom sound is never uploaded.
+- The number of finished flowers in the garden is saved, only on the phone. An unfinished flower is lost when the page is reloaded.
 
 ## Platform & stack
 - Plain HTML, CSS and JavaScript with no build step.

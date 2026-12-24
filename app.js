@@ -1,9 +1,11 @@
 import { createAlert } from './alert.js';
 import { createAuto, effectiveLimit } from './auto.js';
+import { createGarden } from './garden.js';
+import { showGarden } from './garden-view.js';
 import { INTERRUPTED_MESSAGE, SCREEN_NOTE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
-import { loadLimit, saveLimit } from './settings.js';
+import { loadFlowers, loadLimit, saveFlowers, saveLimit } from './settings.js';
 import { setUpSoundPicker } from './sound-picker.js';
 import { createWakeLock } from './wake-lock.js';
 
@@ -16,6 +18,9 @@ const levelNumber = document.getElementById('level-number');
 const limitSlider = document.getElementById('limit');
 const limitNumber = document.getElementById('limit-number');
 const autoSwitch = document.getElementById('auto');
+const growButton = document.getElementById('grow');
+const newGardenButton = document.getElementById('new-garden');
+const clearDialog = document.getElementById('clear-garden');
 
 // Stops the microphone. Null when not listening.
 let stopMicrophone = null;
@@ -24,6 +29,7 @@ const alert = createAlert();
 const auto = createAuto();
 // How much Auto lowers the limit right now. Always 0 in manual mode.
 let extra = 0;
+const garden = createGarden(loadFlowers());
 const player = createPlayer();
 let soundPlaying = false;
 
@@ -95,6 +101,8 @@ function handleLevel(level, readBands) {
     showState('quiet', 'Nice and quiet');
   }
   if (result.alert) playSound();
+  if (garden.update({ ...result, now })) saveFlowers(garden.state().flowers);
+  showGarden(garden.state());
 }
 
 function showStopped(message) {
@@ -102,6 +110,8 @@ function showStopped(message) {
   alert.reset();
   auto.reset();
   setExtra(0);
+  garden.pause();
+  showGarden(garden.state());
   player.stop();
   screenLock.stop();
   setListeningSession(false);
@@ -159,6 +169,28 @@ testSoundButton.addEventListener('click', () => {
   playSound();
 });
 
+growButton.addEventListener('click', () => {
+  garden.startRound();
+  showGarden(garden.state());
+  // The button can be below the edge of the screen, and the plant is at the top.
+  window.scrollTo(0, 0);
+  // The Start button is disabled while listening is already starting.
+  if (!stopMicrophone && !startButton.disabled) start();
+});
+
+// Not `confirm`, which would stop the page from listening while it is open.
+newGardenButton.addEventListener('click', () => {
+  clearDialog.returnValue = '';
+  clearDialog.showModal();
+});
+
+clearDialog.addEventListener('close', () => {
+  if (clearDialog.returnValue !== 'clear') return;
+  garden.clear();
+  saveFlowers(garden.state().flowers);
+  showGarden(garden.state());
+});
+
 limitSlider.addEventListener('input', () => {
   showLimit();
   saveLimit(limitSlider.value);
@@ -171,6 +203,7 @@ autoSwitch.addEventListener('change', () => {
 
 limitSlider.value = loadLimit();
 showLimit();
+showGarden(garden.state());
 setListeningSession(false);
 showState('idle', 'Tap Start to listen.');
 startButton.disabled = false;
