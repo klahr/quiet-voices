@@ -1,8 +1,11 @@
+import { createAlert } from './alert.js';
 import { INTERRUPTED_MESSAGE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
+import { createPlayer, setListeningSession } from './player.js';
 import { loadLimit, saveLimit } from './settings.js';
 
 const startButton = document.getElementById('start');
+const testSoundButton = document.getElementById('test-sound');
 const statusText = document.getElementById('status');
 const meter = document.getElementById('meter');
 const levelNumber = document.getElementById('level-number');
@@ -11,6 +14,10 @@ const limitNumber = document.getElementById('limit-number');
 
 // Stops the microphone. Null when not listening.
 let stopMicrophone = null;
+
+const alert = createAlert();
+const player = createPlayer();
+let soundPlaying = false;
 
 function showLevel(level) {
   const rounded = Math.round(level);
@@ -24,10 +31,48 @@ function showLimit() {
   limitNumber.textContent = limitSlider.value;
 }
 
+// Colors the page and says the same in words. `state` is 'idle' (not
+// listening), 'quiet' or 'loud'.
+function showState(state, message) {
+  // Only changes are written, so that screen readers don't repeat them.
+  if (statusText.textContent === message) return;
+  document.documentElement.dataset.state = state;
+  statusText.textContent = message;
+}
+
+async function playSound() {
+  if (soundPlaying) return;
+  soundPlaying = true;
+  try {
+    await player.play();
+  } finally {
+    soundPlaying = false;
+  }
+}
+
+function handleLevel(level) {
+  showLevel(level);
+  const result = alert.update({
+    level,
+    limit: Number(limitSlider.value),
+    now: performance.now(),
+    soundPlaying,
+  });
+  if (result.tooLoud) {
+    showState('loud', 'Too loud!');
+  } else {
+    showState('quiet', 'Nice and quiet');
+  }
+  if (result.alert) playSound();
+}
+
 function showStopped(message) {
   stopMicrophone = null;
+  alert.reset();
+  player.stop();
+  setListeningSession(false);
   startButton.textContent = 'Start';
-  statusText.textContent = message;
+  showState('idle', message);
   showLevel(0);
 }
 
@@ -39,14 +84,17 @@ async function start() {
   }
 
   startButton.disabled = true;
-  statusText.textContent = 'Starting. Allow the microphone if the browser asks.';
+  showState('idle', 'Starting. Allow the microphone if the browser asks.');
   try {
+    // Before the microphone, while this is still part of the tap.
+    setListeningSession(true);
+    player.enable();
+    alert.reset();
     stopMicrophone = await startMicrophone({
-      onLevel: showLevel,
+      onLevel: handleLevel,
       onInterrupted: () => showStopped(INTERRUPTED_MESSAGE),
     });
     startButton.textContent = 'Stop';
-    statusText.textContent = 'Listening.';
   } catch (error) {
     showStopped(startErrorMessage(error));
   } finally {
@@ -63,6 +111,11 @@ startButton.addEventListener('click', () => {
   }
 });
 
+testSoundButton.addEventListener('click', () => {
+  player.enable();
+  playSound();
+});
+
 limitSlider.addEventListener('input', () => {
   showLimit();
   saveLimit(limitSlider.value);
@@ -70,5 +123,7 @@ limitSlider.addEventListener('input', () => {
 
 limitSlider.value = loadLimit();
 showLimit();
-statusText.textContent = 'Tap Start to listen.';
+setListeningSession(false);
+showState('idle', 'Tap Start to listen.');
 startButton.disabled = false;
+testSoundButton.disabled = !window.AudioContext;
