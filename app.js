@@ -1,13 +1,15 @@
 import { createAlert } from './alert.js';
-import { INTERRUPTED_MESSAGE, startErrorMessage, unsupportedMessage } from './messages.js';
+import { INTERRUPTED_MESSAGE, SCREEN_NOTE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
 import { loadLimit, saveLimit } from './settings.js';
 import { setUpSoundPicker } from './sound-picker.js';
+import { createWakeLock } from './wake-lock.js';
 
 const startButton = document.getElementById('start');
 const testSoundButton = document.getElementById('test-sound');
 const statusText = document.getElementById('status');
+const screenNote = document.getElementById('screen-note');
 const meter = document.getElementById('meter');
 const levelNumber = document.getElementById('level-number');
 const limitSlider = document.getElementById('limit');
@@ -19,6 +21,14 @@ let stopMicrophone = null;
 const alert = createAlert();
 const player = createPlayer();
 let soundPlaying = false;
+
+const screenLock = createWakeLock({
+  wakeLock: navigator.wakeLock,
+  document,
+  onChange: (ok) => {
+    screenNote.textContent = ok ? '' : SCREEN_NOTE;
+  },
+});
 
 function showLevel(level) {
   const rounded = Math.round(level);
@@ -73,6 +83,7 @@ function showStopped(message) {
   stopMicrophone = null;
   alert.reset();
   player.stop();
+  screenLock.stop();
   setListeningSession(false);
   startButton.textContent = 'Start';
   showState('idle', message);
@@ -94,6 +105,7 @@ async function start() {
     // The microphone would be ignored until a sound being tested ends.
     player.stopSound();
     player.enable();
+    screenLock.start();
     alert.reset();
     stopMicrophone = await startMicrophone({
       onLevel: handleLevel,

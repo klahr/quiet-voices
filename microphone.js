@@ -11,7 +11,9 @@ const READY_TIMEOUT_MS = 3000;
  * if it is created and resumed during a user gesture.
  *
  * `onLevel` gets the smoothed level (0-100) on every animation frame.
- * `onInterrupted` is called once if listening ends without `stop()`.
+ * `onInterrupted` is called once if listening ends without `stop()`. If the
+ * microphone is only paused, such as in the background, it first tries to go on
+ * once the page is visible.
  * Returns the `stop` function. Rejects if listening can't start.
  */
 export async function startMicrophone({ onLevel, onInterrupted }) {
@@ -46,10 +48,28 @@ export async function startMicrophone({ onLevel, onInterrupted }) {
     };
     const { signal } = listeners;
     track.addEventListener('ended', interrupted, { signal });
-    track.addEventListener('mute', interrupted, { signal });
+
+    // The attempt to go on after a pause. Null when there is none.
+    let recovery = null;
+    const recover = async () => {
+      // A hidden page tries when it is visible again.
+      if (recovery || document.hidden) return;
+      const attempt = {};
+      recovery = attempt;
+      const ready = await waitUntilReady(context, track).then(() => true, () => false);
+      if (signal.aborted || recovery !== attempt) return;
+      recovery = null;
+      if (!ready) interrupted();
+    };
+    track.addEventListener('mute', recover, { signal });
     // Covers "suspended" and Safari's "interrupted", such as a phone call.
     context.addEventListener('statechange', () => {
-      if (context.state !== 'running') interrupted();
+      if (context.state !== 'running') recover();
+    }, { signal });
+    document.addEventListener('visibilitychange', () => {
+      // An attempt from before the page was hidden has used up its time.
+      recovery = null;
+      recover();
     }, { signal });
 
     // The analyser is deliberately not connected to the speakers.
@@ -64,7 +84,8 @@ export async function startMicrophone({ onLevel, onInterrupted }) {
       level = smoothLevel(level, samplesToLevel(samples), time - previousTime);
       previousTime = time;
       frame = requestAnimationFrame(measure);
-      onLevel(level);
+      // A paused microphone is silent, which isn't the same as a quiet room.
+      if (!recovery) onLevel(level);
     };
     frame = requestAnimationFrame(measure);
     return stop;
@@ -78,12 +99,16 @@ export async function startMicrophone({ onLevel, onInterrupted }) {
 // microphone on, so give them a moment before treating that as a failure.
 async function waitUntilReady(context, track) {
   const deadline = performance.now() + READY_TIMEOUT_MS;
+  // A context can say "running" while its clock stands still, so check both.
+  const startTime = context.currentTime;
+  const isReady = () =>
+    context.state === 'running' && context.currentTime > startTime && !track.muted;
   context.resume().catch(() => {});
-  while (context.state !== 'running' || track.muted) {
+  while (!isReady()) {
     if (track.readyState === 'ended' || performance.now() > deadline) break;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  if (context.state !== 'running' || track.muted || track.readyState === 'ended') {
+  if (!isReady() || track.readyState === 'ended') {
     throw new Error('The microphone did not deliver any sound.');
   }
 }

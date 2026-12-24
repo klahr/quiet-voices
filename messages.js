@@ -1,6 +1,9 @@
 export const INTERRUPTED_MESSAGE =
   'Listening stopped, because the microphone was interrupted. Tap Start to listen again.';
 
+export const SCREEN_NOTE =
+  'To keep the screen on, turn off auto-lock in the phone\'s settings.';
+
 /**
  * Explains why this page can't use a microphone at all, or returns null if it
  * can. Takes the browser's `window`.

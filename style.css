@@ -80,6 +80,17 @@ button {
   font-weight: 600;
 }
 
+#screen-note {
+  font-size: 1rem;
+}
+
+/* The note takes the place of the introduction, so that the buttons don't move
+   below the edge of a small screen. */
+#screen-note:empty,
+p:has(+ #screen-note:not(:empty)) {
+  display: none;
+}
+
 /* Side by side, so that both fit on a small screen. */
 .buttons {
   display: grid;
