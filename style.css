@@ -1,26 +1,77 @@
 :root {
-  --page-background: #f3f4f6;
-  --text: #1f2937;
-  --track: #d1d5db;
-  --meter-fill: #2563eb;
-  --slider-height: clamp(11rem, 32vh, 22rem);
+  /* Type */
+  --font: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-title: 2rem;
+  --text-hero: 2.5rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+
+  /* Corners */
+  --radius-small: 0.875rem;
+  --radius-large: 1.5rem;
+  --radius-round: 99rem;
+
+  /* Shadows */
+  --shadow-panel: 0 0.5rem 1.5rem rgb(20 40 40 / 0.12), 0 1px 3px rgb(20 40 40 / 0.1);
+  --shadow-raised: 0 2px 6px rgb(20 40 40 / 0.3);
+
+  /* Sizes */
   --thumb-size: 3rem;
+  --column-width: 5.5rem;
+  --touch-size: 2.75rem;
+  /* What the control needs besides the slider, and the rest of the screen. */
+  --around-slider: 24.5rem;
+  --slider-height: clamp(8rem, 100dvh - var(--around-slider), 18rem);
+
+  --fade: 0.35s ease-out;
+
+  /* Colors, for idle: a neutral dawn. */
+  --page: #cbd6de;
+  --text: #22313c;
+  --text-soft: #465763;
+  --panel: #fcf8f0;
+  --button: #2f4858;
+  --button-text: #fff;
+  --button-soft: #e6e7e3;
+  --track: #dadfdf;
+  --meter-fill: #55788c;
+  --line: #e4e1d8;
 }
 
 /* The two colors also differ in brightness, for people who can't tell red from
    green. */
 :root[data-state="quiet"] {
-  --page-background: #4ade80;
-  --text: #111827;
-  --track: #f0fdf4;
-  --meter-fill: #1d4ed8;
+  --page: #7fdc93;
+  --text: #0c3320;
+  --text-soft: #24523a;
+  --panel: #e4f8d9;
+  --button: #14532f;
+  --button-text: #fff;
+  --button-soft: #c5ecb9;
+  --track: #bfe6b4;
+  --meter-fill: #1e8047;
+  --line: #c3e6b8;
 }
 
 :root[data-state="loud"] {
-  --page-background: #c81e1e;
+  --page: #c62323;
   --text: #fff;
-  --track: #450a0a;
-  --meter-fill: #fff;
+  --text-soft: #ffe1dc;
+  --panel: #931616;
+  --button: #fff;
+  --button-text: #7d1010;
+  --button-soft: #ad2a2a;
+  --track: #5c0b0b;
+  --meter-fill: #ffe9e4;
+  --line: #ad2f2f;
 }
 
 * {
@@ -28,60 +79,190 @@
 }
 
 html {
-  background: var(--page-background);
+  background: var(--page);
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font);
   font-size: 1.125rem;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition: background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fade);
 }
 
 body {
   margin: 0;
 }
 
+.shapes {
+  position: absolute;
+}
+
+/* The landscape behind everything. */
+.scene {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* As high as without the browser's bars, so that it doesn't move when they
+     come and go. */
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom) 70%);
+  transition: opacity var(--fade);
+}
+
+.view.is-idle {
+  --sky-top: #bccbd7;
+  --sky-bottom: #fdeed6;
+  --sun: #fff6df;
+  --hill-back: #c9d3d6;
+  --hill-middle: #b3c2c8;
+  --hill-front: #9db0b9;
+}
+
+.view.is-quiet {
+  --sky-top: #6fd58a;
+  --sky-bottom: #d3f7bf;
+  --sun: #fbffd2;
+  --hill-back: #9be39a;
+  --hill-middle: #74cf82;
+  --hill-front: #52b96d;
+}
+
+.view.is-loud {
+  --sky-top: #cf2828;
+  --sky-bottom: #bd1f1f;
+  --hill-back: #ad1a1a;
+  --hill-middle: #9b1515;
+  --hill-front: #861010;
+}
+
+/* Quiet stays below loud, so that nothing shines through halfway. */
+.view:not(.is-idle),
+[data-state="idle"] .view.is-quiet {
+  opacity: 0;
+}
+
+[data-state="quiet"] .view.is-quiet,
+[data-state="loud"] .view:not(.is-idle) {
+  opacity: 1;
+}
+
+.hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+}
+
+.hill-back { fill: var(--hill-back); }
+.hill-middle { fill: var(--hill-middle); }
+.hill-front { fill: var(--hill-front); }
+
+.sun {
+  position: absolute;
+  top: -1rem;
+  left: calc(100% - 4rem);
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 1.5rem rgb(255 255 255 / 0.2), 0 0 0 3.5rem rgb(255 255 255 / 0.14);
+}
+
+.cloud {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  width: 7rem;
+  height: 3rem;
+  fill: #fff;
+  opacity: 0.35;
+  animation: drift 24s ease-in-out infinite alternate paused;
+}
+
+.cloud:nth-of-type(2) {
+  top: 24%;
+  left: 60%;
+  width: 9rem;
+  height: 3.75rem;
+  animation-duration: 32s;
+}
+
+.cloud:nth-of-type(3) {
+  top: 33%;
+  left: 12%;
+  width: 5rem;
+  height: 2rem;
+  animation-duration: 28s;
+}
+
+[data-state="quiet"] .cloud {
+  animation-play-state: running;
+}
+
+@keyframes drift {
+  to { transform: translateX(3rem); }
+}
+
+/* Phones: one column, and the plant next to the control. garden.css changes
+   the areas during and after a round. */
 main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
+  display: grid;
+  grid-template: "header" auto "control" auto "start" auto "garden" auto "settings" auto / minmax(0, 1fr);
+  align-content: center;
+  gap: var(--space-3);
   max-width: 30rem;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   padding:
-    max(1.5rem, env(safe-area-inset-top))
-    max(1.5rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom))
-    max(1.5rem, env(safe-area-inset-left));
+    max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
+}
+
+header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
   text-align: center;
 }
 
 h1,
+h2,
 p {
   margin: 0;
 }
 
 h1 {
-  font-size: 2.25rem;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
-button {
-  min-height: 4rem;
-  border: 0;
-  border-radius: 1rem;
-  background: var(--text);
-  color: var(--page-background);
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
+h2 {
+  font-size: var(--text-large);
+  line-height: 1.2;
 }
 
+.intro,
 #screen-note {
-  font-size: 1rem;
+  font-size: var(--text-small);
+  text-wrap: balance;
 }
 
 /* The note takes the place of the introduction, so that the buttons don't move
@@ -91,76 +272,124 @@ p:has(+ #screen-note:not(:empty)) {
   display: none;
 }
 
-/* Side by side, so that both fit on a small screen. */
-.buttons {
+/* Above the meter, so that a long message isn't below the edge of the screen. */
+#status {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+[data-state="quiet"] #status,
+[data-state="loud"] #status {
+  font-size: var(--text-hero);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.panel {
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  transition: background-color var(--fade);
+}
+
+button {
+  min-height: var(--touch-size);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--button);
+  color: var(--button-text);
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+  transition: background-color var(--fade), transform 0.1s;
 }
 
 button.secondary {
-  border: 2px solid var(--text);
-  background: transparent;
+  background: var(--button-soft);
   color: var(--text);
-  font-size: 1.125rem;
+  font-weight: 600;
 }
 
-.sound {
-  /* File names can be long and without spaces. */
-  overflow-wrap: anywhere;
-}
-
-.sound-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin: 0.5rem 0;
-}
-
-.sound-buttons button {
-  min-height: 3rem;
+button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 button:disabled {
   opacity: 0.5;
 }
 
-.levels {
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+#start {
+  grid-area: start;
+  min-height: 3.5rem;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-panel);
+  font-size: var(--text-large);
+}
+
+/* The meter and the slider. */
+.control {
+  grid-area: control;
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: var(--space-4);
+  padding: var(--space-3);
 }
 
 .column {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 6rem;
+  width: var(--column-width);
+  color: var(--text-soft);
+  font-size: var(--text-small);
   font-weight: 600;
 }
 
 .number {
-  font-size: 1.5rem;
+  color: var(--text);
+  font-size: var(--text-large);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 /* The middle of the slider's thumb stops half a thumb from each end. The meter
-   is shorter by the same amount, so that both scales line up. */
+   and the slider's track are shorter by the same amount, so that both scales
+   line up. */
 #meter {
   --level: 0;
   --limit: 60;
   position: relative;
-  width: 4rem;
+  width: calc(var(--column-width) - 1rem);
   height: calc(var(--slider-height) - var(--thumb-size));
   margin: calc(var(--thumb-size) / 2) 0;
+}
+
+.track {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-small);
   background: var(--track);
 }
 
 .fill {
   height: 100%;
   background: var(--meter-fill);
-  transform: scaleY(calc(var(--level) / 100));
-  transform-origin: bottom;
+  transform: translateY(calc((100 - var(--level)) * 1%));
+  will-change: transform;
 }
 
 .limit-line {
@@ -169,20 +398,37 @@ button:disabled {
   bottom: calc(var(--limit) * 1%);
   left: -0.5rem;
   height: 4px;
+  border-radius: 2px;
   background: var(--text);
   /* Keeps the line visible on top of the fill. */
-  box-shadow: 0 0 0 2px var(--page-background);
+  box-shadow: 0 0 0 2px var(--panel);
   transform: translateY(50%);
+}
+
+.slider {
+  position: relative;
+  height: var(--slider-height);
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--thumb-size) / 2) calc(50% - 0.375rem);
+  border-radius: var(--radius-round);
+  background: var(--track);
 }
 
 #limit {
   /* Vertical, with the highest value at the top. */
   writing-mode: vertical-lr;
   direction: rtl;
-  width: 4rem;
-  height: var(--slider-height);
+  position: relative;
+  display: block;
+  width: var(--thumb-size);
+  height: 100%;
   margin: 0;
-  background: linear-gradient(var(--track), var(--track)) center / 0.75rem 100% no-repeat;
+  border-radius: var(--radius-round);
+  background: transparent;
   -webkit-appearance: none;
   appearance: none;
   /* Dragging moves the slider instead of scrolling the page. */
@@ -192,70 +438,200 @@ button:disabled {
 #limit::-webkit-slider-thumb {
   width: var(--thumb-size);
   height: var(--thumb-size);
-  border: 0;
+  border: 0.8rem solid var(--button);
   border-radius: 50%;
-  background: var(--text);
+  background: var(--button-text);
+  box-shadow: var(--shadow-raised);
   -webkit-appearance: none;
   appearance: none;
+}
+
+.settings {
+  grid-area: settings;
+  display: grid;
+  gap: var(--space-4);
 }
 
 /* The label and the switch, with the explanation below both. */
 .auto {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   align-items: center;
-  column-gap: 1rem;
-  text-align: left;
+  column-gap: var(--space-4);
 }
 
 .auto label {
-  padding: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-size);
   font-weight: 600;
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-round);
+  background: var(--button-soft);
+  font-size: 0.75rem;
+  line-height: 1.8;
 }
 
 #auto-help {
   grid-column: 1 / -1;
-  font-size: 1rem;
+  color: var(--text-soft);
+  font-size: var(--text-small);
 }
 
+/* The drawn switch is lower than the area that can be tapped. */
 #auto {
-  width: 4rem;
-  height: 2.25rem;
+  display: grid;
+  align-items: center;
+  width: 3.5rem;
+  height: var(--touch-size);
   margin: 0;
-  border: 2px solid var(--text);
-  border-radius: 1.125rem;
+  border-radius: var(--radius-small);
   background: transparent;
   -webkit-appearance: none;
   appearance: none;
 }
 
-#auto::before {
+#auto::before,
+#auto::after {
   content: "";
-  display: block;
+  grid-area: 1 / 1;
+  border-radius: var(--radius-round);
+}
+
+#auto::before {
+  height: 2rem;
+  border: 2px solid var(--text-soft);
+}
+
+#auto::after {
   width: 1.5rem;
   height: 1.5rem;
-  margin: calc((2.25rem - 4px - 1.5rem) / 2);
-  border-radius: 50%;
-  background: var(--text);
+  margin-left: 0.25rem;
+  background: var(--text-soft);
   transition: transform 0.2s;
 }
 
-#auto:checked {
-  background: var(--text);
-}
-
 #auto:checked::before {
-  background: var(--page-background);
-  transform: translateX(1.75rem);
+  border-color: var(--button);
+  background: var(--button);
 }
 
-/* Above the meter, so that a long message isn't below the edge of the screen. */
-#status {
-  min-height: 3.5rem;
+#auto:checked::after {
+  background: var(--button-text);
+  transform: translateX(1.5rem);
 }
 
-[data-state="quiet"] #status,
-[data-state="loud"] #status {
-  font-size: 2.25rem;
-  font-weight: 700;
+.sound {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  /* File names can be long and without spaces. */
+  overflow-wrap: anywhere;
+}
+
+.sound p {
+  color: var(--text-soft);
+  font-size: var(--text-small);
+}
+
+#sound-name {
+  display: block;
+  color: var(--text);
+  font-size: var(--text-body);
+}
+
+.sound button {
+  font-size: var(--text-small);
+}
+
+#sound-message {
+  grid-column: 1 / -1;
+}
+
+#sound-message:empty {
+  display: none;
+}
+
+/* Landscape phones and larger: the pictures to the left, the control to the
+   right and the settings below. */
+@media (min-width: 640px) {
+  :root {
+    --around-slider: 13.5rem;
+  }
+
+  main {
+    grid-template:
+      "header control" auto
+      "garden control" 1fr
+      "garden start" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+    max-width: 56rem;
+    column-gap: var(--space-4);
+  }
+
+  .settings {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+  }
+
+  h2 {
+    grid-column: 1 / -1;
+  }
+
+  .sound {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* Landscape phones: the picture needs the space of the introduction. */
+@media (min-width: 640px) and (max-height: 599px) {
+  .intro {
+    display: none;
+  }
+}
+
+/* Tablets and computers. */
+@media (min-width: 640px) and (min-height: 600px) {
+  :root {
+    --text-title: 2.75rem;
+    --text-hero: 3.25rem;
+    --around-slider: 26rem;
+    --column-width: 6.5rem;
+  }
+
+  main {
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .panel {
+    padding: var(--space-5);
+  }
+
+  .intro {
+    font-size: var(--text-body);
+  }
+
+  .control {
+    gap: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

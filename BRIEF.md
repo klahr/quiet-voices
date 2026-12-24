@@ -33,6 +33,14 @@ A simple web page for a phone that listens through the microphone and plays a so
   - Five flowers fill the garden. The page then shows a calm celebration, and the parent can start a new garden after confirming.
   - No scores per child, countdowns, streaks or penalties: one microphone can't tell who was loud.
 
+## Visual direction
+- A calm storybook garden with a polished control panel. The status and the plant are the heroes; Start/Stop is the only strong button, and Auto and the alert sound are in Settings below.
+- The state colors the whole landscape: neutral dawn when idle, light green when quiet, dark red when loud. Quiet and loud also differ clearly in brightness, for color-blind people.
+- Only the quiet scene has clouds, sun and gentle motion. The loud one is plain.
+- The five flowers differ in shape as well as in color.
+- On a small phone, the status, meter, slider and Start/Stop fit without scrolling, also during a round.
+- Colors, spacing, corners, shadows and type sizes are CSS custom properties at the top of `style.css` and `garden.css`. No external fonts, images or libraries.
+
 ## Data & storage
 - The limit and the custom sound are saved for next time, only on the phone.
 - The custom sound is never uploaded.

@@ -1,22 +1,68 @@
 /* The pictures have their own light background, so that they are equally clear
    on the green and the red page. */
+:root {
+  --leaf: #4ba35f;
+  --leaf-shade: #35864b;
+  --ground: #a87850;
+  --window-top: #dcebf3;
+  --window-bottom: #fdf5e4;
+  --window-hill: #dfe8dc;
+}
+
+:root[data-state="quiet"] {
+  --window-top: #cfeffb;
+  --window-bottom: #fdfde6;
+  --window-hill: #d5f0c4;
+}
+
+:root[data-state="loud"] {
+  --window-top: #f0c9c3;
+  --window-bottom: #f7ded8;
+  --window-hill: #e8bbb4;
+}
+
 #plant,
 #garden {
-  --leaf: #15803d;
-  --soil: #78350f;
   overflow: hidden;
-  border-radius: 1rem;
-  background: #e0f2fe;
+  background: linear-gradient(var(--window-top), var(--window-bottom));
+}
+
+/* With a small sun, except when it is too loud. */
+:root:not([data-state="loud"]) #plant {
+  background:
+    radial-gradient(circle at 74% 14%, #ffe9a3 1.2rem, rgb(255 240 190 / 0.45) 1.3rem 1.9rem, transparent 2rem),
+    linear-gradient(var(--window-top), var(--window-bottom));
 }
 
 #plant {
+  grid-area: plant;
   display: none;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  height: 100%;
+  /* Fills the space that the control next to it leaves, whatever its shape. */
+  contain: size;
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-panel);
 }
 
 [data-garden="plant"] #plant {
   display: block;
+}
+
+.garden-panel {
+  grid-area: garden;
+  display: grid;
+  grid-template-rows: 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+/* The ground stays at the bottom when there is more room for the sky. */
+#garden {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: var(--radius-small);
 }
 
 #garden svg {
@@ -24,48 +70,73 @@
   width: 100%;
 }
 
-[data-color="0"] { --petal: #ec4899; }
-[data-color="1"] { --petal: #facc15; }
-[data-color="2"] { --petal: #7c3aed; }
-[data-color="3"] { --petal: #f97316; }
-[data-color="4"] { --petal: #2563eb; }
+[data-color="0"] { --petal: #f27fac; --petal-deep: #cf4d85; }
+[data-color="1"] { --petal: #ffd24d; --petal-deep: #d99a16; }
+[data-color="2"] { --petal: #9b7be0; --petal-deep: #6d4bbd; }
+[data-color="3"] { --petal: #fb8c47; --petal-deep: #d2601f; }
+[data-color="4"] { --petal: #5a9cf0; --petal-deep: #2f6cc4; }
 
 .petal {
   fill: var(--petal);
-  stroke: #1f2937;
-  stroke-width: 1;
+  stroke: var(--petal-deep);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.petal-light {
+  fill: #fff;
+  opacity: 0.3;
 }
 
 .flower-middle {
-  fill: #fef3c7;
-  stroke: #1f2937;
-  stroke-width: 1;
+  fill: #ffe9a6;
+  stroke: #e0b04a;
+  stroke-width: 0.8;
+}
+
+.flower-middle.is-dark {
+  fill: #8a5a35;
+  stroke: #6e4526;
+}
+
+.flower-dots {
+  fill: none;
+  stroke: #c08a56;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 3.4;
 }
 
 .stem {
   fill: none;
-  stroke: var(--leaf);
-  stroke-width: 5;
+  stroke: var(--leaf-shade);
+  stroke-width: 4;
   stroke-linecap: round;
+}
+
+.spot .stem {
+  stroke-width: 3;
 }
 
 .leaf {
   fill: var(--leaf);
 }
 
-.soil {
-  fill: var(--soil);
+.leaf-shade {
+  fill: var(--leaf-shade);
 }
 
-.seed {
-  fill: #d97706;
-  stroke: #451a03;
-  stroke-width: 2;
+.ground {
+  fill: var(--ground);
+}
+
+.far-hill {
+  fill: var(--window-hill);
 }
 
 .seed-shine {
   fill: none;
-  stroke: #fde68a;
+  stroke: #fbe3b6;
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -73,13 +144,20 @@
 /* Empty and filled spots. */
 .hole {
   fill: #fff;
-  stroke: #64748b;
-  stroke-width: 2.5;
-  stroke-dasharray: 6 5;
+  fill-opacity: 0.6;
+  stroke: #71828c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3.5 4.88;
+}
+
+.hollow {
+  fill: #7d5437;
 }
 
 .spot .flower,
-.spot.filled .hole {
+.spot.filled .hole,
+.spot.filled .hollow {
   display: none;
 }
 
@@ -87,9 +165,18 @@
   display: inline;
 }
 
-/* One drawing for each stage. */
-.stage {
+/* One drawing for each stage, and one bloom for each color. */
+.stage,
+.head use {
   display: none;
+}
+
+[data-color="0"] .kind-0,
+[data-color="1"] .kind-1,
+[data-color="2"] .kind-2,
+[data-color="3"] .kind-3,
+[data-color="4"] .kind-4 {
+  display: inline;
 }
 
 [data-stage="seed"] .stage.is-seed,
@@ -126,8 +213,21 @@
   animation-play-state: running;
 }
 
+/* Specks of light in the air, also only while it is quiet. */
+.motes {
+  fill: #f2c94c;
+  opacity: 0;
+  transition: opacity var(--fade);
+  animation: rise 7s ease-in-out infinite alternate paused;
+}
+
+[data-state="quiet"] .motes {
+  opacity: 0.8;
+  animation-play-state: running;
+}
+
 .is-bloom .head {
-  transform-origin: 50px 45px;
+  transform-origin: 50px 47px;
   animation: open 3s ease-out;
 }
 
@@ -140,22 +240,17 @@
   to { transform: rotate(2deg); }
 }
 
+@keyframes rise {
+  from { transform: translateY(4px); }
+  to { transform: translateY(-6px); }
+}
+
 @keyframes open {
   from { transform: scale(0.3); }
 }
 
 /* While there is a plant or a full garden, the pictures get the space of the
-   introduction, and the meter and slider become narrower. */
-[data-garden="plant"] main,
-[data-garden="full"] main {
-  gap: 1rem;
-  padding:
-    max(1rem, env(safe-area-inset-top))
-    max(1rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom))
-    max(1rem, env(safe-area-inset-left));
-}
-
+   introduction. */
 [data-garden="plant"] :is(h1, .intro),
 [data-garden="full"] :is(h1, .intro) {
   position: absolute;
@@ -165,43 +260,44 @@
   clip-path: inset(50%);
 }
 
-/* Settings go below the garden, so that the Stop button and the garden stay on
-   a small screen. */
-[data-garden="plant"] :is(.auto, .sound),
-[data-garden="full"] :is(.auto, .sound) {
-  order: 1;
+[data-garden="plant"] {
+  --around-slider: 17rem;
+  --column-width: 4rem;
 }
 
-[data-garden="plant"] .levels {
-  gap: 0.5rem;
+[data-garden="plant"] main {
+  grid-template:
+    "header header" auto
+    "plant control" auto
+    "start start" auto
+    "garden garden" auto
+    "settings settings" auto / minmax(0, 1fr) auto;
 }
 
-[data-garden="plant"] .column {
-  width: 3.5rem;
+[data-garden="plant"] .control {
+  gap: var(--space-2);
 }
 
-[data-garden="plant"] #meter {
-  width: 2.5rem;
+/* The celebration: the garden moves up, below a rainbow. */
+[data-garden="full"] {
+  --around-slider: 30.5rem;
 }
 
-[data-garden="plant"] #limit {
-  width: 3.5rem;
+[data-garden="full"] .garden-panel {
+  gap: var(--space-2);
+  padding: var(--space-2);
 }
 
-/* The celebration: the garden moves to the top, below a rainbow. */
-[data-garden="full"] #garden {
-  order: -1;
+[data-garden="full"] main {
+  grid-template: "header" auto "garden" auto "control" auto "start" auto "settings" auto / minmax(0, 1fr);
 }
 
 /* The feet of the rainbow end behind the flowers, which keeps the Stop button on
    a small screen. */
 #garden #rainbow {
-  width: 80%;
-  margin: 0 auto -2rem;
-}
-
-[data-garden="full"] {
-  --slider-height: 11rem;
+  width: 56%;
+  margin: 0 auto -10%;
+  padding-top: var(--space-2);
 }
 
 [data-garden="full"] #rainbow {
@@ -214,49 +310,85 @@ html:not([data-garden="full"]) #rainbow {
 
 #rainbow path {
   fill: none;
-  stroke-width: 9;
+  stroke-width: 9.5;
 }
 
 @keyframes fade-in {
   from { opacity: 0; }
 }
 
+@media (min-width: 640px) {
+  [data-garden="plant"] main {
+    grid-template:
+      "header control" auto
+      "plant control" 1fr
+      "plant start" auto
+      "garden garden" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+
+  [data-garden="full"] main {
+    grid-template:
+      "header control" auto
+      "garden control" 1fr
+      "garden start" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+}
+
+@media (min-width: 640px) and (max-height: 599px) {
+  [data-garden] {
+    --around-slider: 12rem;
+    --column-width: 4.5rem;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 600px) {
+  /* The plant gets the space of the settings, which go below the edge. */
+  [data-garden="plant"] {
+    --around-slider: 18rem;
+    --column-width: 6.5rem;
+    --slider-height: clamp(8rem, 100dvh - var(--around-slider), 24rem);
+  }
+
+  [data-garden="full"] {
+    --around-slider: 26rem;
+  }
+
+  #garden #rainbow {
+    width: 80%;
+    margin-bottom: -12%;
+  }
+
+  [data-garden="plant"] main {
+    grid-template:
+      "header control" auto
+      "plant control" 1fr
+      "garden control" auto
+      "garden start" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+}
+
 #clear-garden {
-  max-width: 20rem;
-  padding: 1.5rem;
+  max-width: min(22rem, 100vw - 2rem);
+  padding: var(--space-5);
   border: 0;
-  border-radius: 1rem;
-  background: #fff;
-  color: #1f2937;
+  border-radius: var(--radius-large);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-panel);
+  font-weight: 600;
   text-align: center;
+  text-wrap: balance;
 }
 
 #clear-garden::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(15 30 30 / 0.6);
 }
 
 #clear-garden form {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-#clear-garden button {
-  background: #1f2937;
-  color: #fff;
-  font-size: 1.125rem;
-}
-
-#clear-garden button.secondary {
-  border-color: #1f2937;
-  background: transparent;
-  color: #1f2937;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #plant *,
-  #garden * {
-    animation: none !important;
-    transition: none !important;
-  }
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
