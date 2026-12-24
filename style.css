@@ -214,11 +214,11 @@ body {
   to { transform: translateX(3rem); }
 }
 
-/* Phones: one column, and the plant next to the control. garden.css changes
+/* Phones: one column, and the den next to the control. bear.css changes
    the areas during and after a round. */
 main {
   display: grid;
-  grid-template: "header" auto "control" auto "start" auto "garden" auto "settings" auto / minmax(0, 1fr);
+  grid-template: "header" auto "control" auto "start" auto "shelf" auto "settings" auto / minmax(0, 1fr);
   align-content: center;
   gap: var(--space-3);
   max-width: 30rem;
@@ -599,8 +599,8 @@ button:disabled {
   main {
     grid-template:
       "header control" auto
-      "garden control" 1fr
-      "garden start" auto
+      "shelf control" 1fr
+      "shelf start" auto
       "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
     max-width: 56rem;
     column-gap: var(--space-4);

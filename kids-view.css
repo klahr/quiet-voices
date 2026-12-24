@@ -2,7 +2,7 @@
    the layouts of the normal page. */
 
 #leave-kids-view,
-.seed-picture {
+.bedtime-picture {
   display: none;
 }
 
@@ -11,14 +11,14 @@
   --wide: calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left) - env(safe-area-inset-right));
   --high: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   /* The row of spots is 300 wide and 78 high. */
-  --garden-width: min(var(--wide), 90dvh, 44rem);
-  --plant-size: min(var(--wide), var(--high) - 0.26 * var(--garden-width) - var(--space-4));
-  --seed-size: calc(0.7 * var(--plant-size));
+  --shelf-width: min(var(--wide), 90dvh, 44rem);
+  --den-size: min(var(--wide), var(--high) - 0.26 * var(--shelf-width) - var(--space-4));
+  --bedtime-size: calc(0.7 * var(--den-size));
   overflow: hidden;
 }
 
 [data-view="kids"] main {
-  grid-template: "plant" auto "garden" auto / auto;
+  grid-template: "den" auto "shelf" auto / auto;
   align-content: space-evenly;
   justify-content: center;
   justify-items: center;
@@ -34,12 +34,12 @@
 }
 
 /* Not displayed, so that a keyboard or screen reader can't reach them. */
-[data-view="kids"] :is(header > :not(#status), .control, .actions, .settings, #new-garden) {
+[data-view="kids"] :is(header > :not(#status), .control, .actions, .settings, #start-over) {
   display: none;
 }
 
 /* Only for screen readers. */
-[data-view="kids"] :is(header, #grow span) {
+[data-view="kids"] :is(header, #bedtime span) {
   position: absolute;
   overflow: hidden;
   width: 1px;
@@ -62,32 +62,32 @@
 }
 
 /* Round, so that much of the green or red scene stays visible around it. */
-[data-view="kids"] #plant {
-  --sun-place: 72% 24%;
-  width: var(--plant-size);
-  height: var(--plant-size);
+[data-view="kids"] #den {
+  width: var(--den-size);
+  height: var(--den-size);
+  border: 0.4rem solid var(--panel);
   border-radius: 50%;
 }
 
-/* Its garden and button take their own places on the page. */
-[data-view="kids"] .garden-panel {
+/* Its shelf and button take their own places on the page. */
+[data-view="kids"] .shelf-panel {
   display: contents;
 }
 
-[data-view="kids"] #garden {
-  grid-area: garden;
-  width: var(--garden-width);
+[data-view="kids"] #shelf {
+  grid-area: shelf;
+  width: var(--shelf-width);
   border-radius: var(--radius-large);
   box-shadow: var(--shadow-panel);
 }
 
-/* The seed to tap, in the place of the plant. */
-[data-view="kids"] #grow:not([hidden]) {
-  grid-area: plant;
+/* The yawning bear to tap, in the place of the den. */
+[data-view="kids"] #bedtime:not([hidden]) {
+  grid-area: den;
   display: grid;
   place-items: center;
-  width: var(--seed-size);
-  height: var(--seed-size);
+  width: var(--bedtime-size);
+  height: var(--bedtime-size);
   padding: 0;
   border: 0.4rem solid #fff;
   border-radius: 50%;
@@ -95,12 +95,12 @@
   box-shadow: var(--shadow-panel), var(--shadow-raised);
 }
 
-[data-view="kids"] .seed-picture {
+[data-view="kids"] .bedtime-picture {
   display: block;
-  width: 70%;
+  width: 82%;
 }
 
-[data-view="kids"][data-state="quiet"] .seed-picture {
+[data-view="kids"][data-state="quiet"] .bedtime-picture {
   animation: invite 2s ease-in-out infinite alternate;
 }
 
@@ -108,57 +108,56 @@
   to { transform: scale(1.08); }
 }
 
-/* After a round, the seed is next to the finished flower. */
-[data-view="kids"][data-garden="plant"] {
-  --seed-size: 6.5rem;
+/* After a round, the button is next to the rested bear. */
+[data-view="kids"][data-bear="den"] {
+  --bedtime-size: 6.5rem;
 }
 
 /* The celebration gets the whole view. */
-[data-view="kids"][data-garden="full"] {
-  --garden-width: min(var(--wide), 1.8 * var(--high), 60rem);
+[data-view="kids"][data-bear="full"] {
+  --shelf-width: min(var(--wide), 1.8 * var(--high), 60rem);
 }
 
-[data-view="kids"][data-garden="full"] main {
-  grid-template: "garden" auto / auto;
+[data-view="kids"][data-bear="full"] main {
+  grid-template: "shelf" auto / auto;
 }
 
-[data-view="kids"][data-garden="full"] #garden {
-  height: min(var(--high), 0.75 * var(--garden-width));
+[data-view="kids"][data-bear="full"] #shelf {
+  height: min(var(--high), 0.75 * var(--shelf-width));
 }
 
-[data-view="kids"] #garden #rainbow {
-  width: 80%;
-  margin-bottom: -12%;
+[data-view="kids"] #shelf #celebration {
+  width: 60%;
 }
 
 @media (max-aspect-ratio: 4/3) {
-  [data-view="kids"][data-garden="plant"]:has(#grow:not([hidden])) {
-    --plant-size: min(var(--wide), var(--high) - 0.26 * var(--garden-width) - var(--seed-size) - 2 * var(--space-4));
+  [data-view="kids"][data-bear="den"]:has(#bedtime:not([hidden])) {
+    --den-size: min(var(--wide), var(--high) - 0.26 * var(--shelf-width) - var(--bedtime-size) - 2 * var(--space-4));
   }
 
-  [data-view="kids"][data-garden="plant"]:has(#grow:not([hidden])) main {
-    grid-template: "plant" auto "grow" auto "garden" auto / auto;
+  [data-view="kids"][data-bear="den"]:has(#bedtime:not([hidden])) main {
+    grid-template: "den" auto "bedtime" auto "shelf" auto / auto;
   }
 
-  [data-view="kids"][data-garden="plant"] #grow:not([hidden]) {
-    grid-area: grow;
+  [data-view="kids"][data-bear="den"] #bedtime:not([hidden]) {
+    grid-area: bedtime;
   }
 }
 
 @media not all and (max-aspect-ratio: 4/3) {
-  [data-view="kids"][data-garden="plant"] {
-    --seed-size: min(max(6.5rem, 0.35 * var(--plant-size)), (var(--wide) - var(--plant-size)) / 2 - var(--space-5));
+  [data-view="kids"][data-bear="den"] {
+    --bedtime-size: min(max(6.5rem, 0.35 * var(--den-size)), (var(--wide) - var(--den-size)) / 2 - var(--space-5));
   }
 
-  [data-view="kids"][data-garden="plant"] #grow:not([hidden]) {
+  [data-view="kids"][data-bear="den"] #bedtime:not([hidden]) {
     align-self: center;
-    margin-left: calc(var(--plant-size) + var(--seed-size) + 2 * var(--space-5));
+    margin-left: calc(var(--den-size) + var(--bedtime-size) + 2 * var(--space-5));
   }
 }
 
 @media (orientation: landscape) {
   /* Leaves room for the icon in the corner. */
-  [data-view="kids"][data-garden="full"] {
-    --garden-width: min(var(--wide) - 2 * var(--touch-size), 1.8 * var(--high), 60rem);
+  [data-view="kids"][data-bear="full"] {
+    --shelf-width: min(var(--wide) - 2 * var(--touch-size), 1.8 * var(--high), 60rem);
   }
 }

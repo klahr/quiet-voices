@@ -1,0 +1,433 @@
+/* The shelf has its own light background, so that it is equally clear on the
+   green and the red page. */
+:root {
+  --window-top: #dcebf3;
+  --window-bottom: #fdf5e4;
+  --fur: #b07a4b;
+  --fur-light: #f0d3a8;
+  --fur-dark: #4a2e20;
+  --blanket: #7f9fe0;
+  --blanket-light: #dfe8fb;
+}
+
+:root[data-state="quiet"] {
+  --window-top: #cfeffb;
+  --window-bottom: #fdfde6;
+}
+
+:root[data-state="loud"] {
+  --window-top: #f0c9c3;
+  --window-bottom: #f7ded8;
+}
+
+#den {
+  /* Set by the script: 0 at night and 1 in the morning. */
+  --morning: 0;
+  grid-area: den;
+  display: none;
+  width: 100%;
+  height: 100%;
+  /* Fills the space that the control next to it leaves, whatever its shape. */
+  contain: size;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-panel);
+}
+
+[data-bear="den"] #den {
+  display: block;
+}
+
+.shelf-panel {
+  grid-area: shelf;
+  display: grid;
+  grid-template-rows: 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+/* The shelf stays at the bottom when there is more room above it. */
+#shelf {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: linear-gradient(var(--window-top), var(--window-bottom));
+}
+
+#shelf svg {
+  display: block;
+  width: 100%;
+}
+
+/* From night to morning. */
+.dawn {
+  opacity: min(1.6 * var(--morning), 1.6 * (1 - var(--morning)));
+}
+
+.morning,
+.land.is-morning {
+  opacity: var(--morning);
+}
+
+.stars {
+  fill: #fff4cf;
+  opacity: calc(1 - 1.6 * var(--morning));
+}
+
+.moon {
+  fill: #ffeeb5;
+  opacity: calc(1 - 1.3 * var(--morning));
+  transform: translateY(calc(var(--morning) * 24px));
+}
+
+.sunrise {
+  transform: translateY(calc((1 - var(--morning)) * 84px));
+}
+
+.sun-disc {
+  fill: #ffd35c;
+}
+
+.sun-glow {
+  fill: #ffe9a3;
+  opacity: 0.55;
+}
+
+.land {
+  fill: #35505c;
+}
+
+.land.is-morning {
+  fill: #8cc78d;
+}
+
+/* Too loud is dull at any time of the night, and never bright or green. */
+.dull {
+  fill: #641a1c;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+[data-state="loud"] .dull {
+  opacity: 0.88;
+}
+
+.den-edge {
+  fill: #8b7b78;
+}
+
+.den-inside {
+  fill: #3b2c3d;
+}
+
+.den-floor {
+  fill: #6b5250;
+}
+
+/* The bear. */
+.fur {
+  fill: var(--fur);
+}
+
+.fur-light {
+  fill: var(--fur-light);
+}
+
+.inner-ear {
+  fill: #e2a58a;
+}
+
+.cheek {
+  fill: #ee9a86;
+  opacity: 0.6;
+}
+
+.dark {
+  fill: var(--fur-dark);
+}
+
+.light {
+  fill: #fff;
+}
+
+.eyelid {
+  fill: #966339;
+}
+
+.mouth {
+  fill: #96413c;
+}
+
+.line,
+.brow {
+  fill: none;
+  stroke: var(--fur-dark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brow {
+  stroke-width: 2.8;
+}
+
+.cap,
+.blanket {
+  fill: var(--blanket);
+}
+
+.cap-light {
+  fill: var(--blanket-light);
+}
+
+.cap-edge,
+.blanket-line {
+  fill: none;
+  stroke: var(--blanket-light);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.blanket-line {
+  stroke-width: 2.5;
+  opacity: 0.7;
+}
+
+.pillow {
+  fill: #fbf3e2;
+}
+
+.zs {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The shelf, with empty and filled spots. */
+.jar-lid {
+  fill: #c9695a;
+}
+
+.jar-label {
+  fill: #fff6dc;
+}
+
+.jar-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.outline {
+  fill: #fff;
+  fill-opacity: 0.6;
+  stroke: #71828c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3.5 4.5;
+}
+
+.plank {
+  fill: #a87850;
+}
+
+.plank-edge {
+  fill: #c4946a;
+}
+
+.spot .jar,
+.spot.filled .outline {
+  display: none;
+}
+
+.spot.filled .jar {
+  display: inline;
+}
+
+/* One drawing for each pose. They only fade: waking the bear must not be fun
+   to watch. */
+.pose {
+  display: none;
+}
+
+[data-pose="asleep"] .pose.is-asleep,
+[data-pose="stirring"] .pose.is-stirring,
+[data-pose="awake"] .pose.is-awake,
+[data-pose="rested"] .pose.is-rested {
+  display: inline;
+  animation: fade-in 0.6s ease-out;
+}
+
+/* The sleeping bear breathes, and only while it is quiet. */
+.breath {
+  transform-origin: 80px 119px;
+  animation: breathe 2.5s ease-in-out infinite alternate paused;
+}
+
+.zs path {
+  animation: float 5s ease-in-out infinite paused;
+}
+
+.zs path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.zs path:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+[data-state="quiet"] :is(.breath, .zs path) {
+  animation-play-state: running;
+}
+
+@keyframes breathe {
+  to { transform: scaleY(1.05); }
+}
+
+@keyframes float {
+  50% { opacity: 0.25; transform: translateY(-3px); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* While there is a bear or a full shelf, the pictures get the space of the
+   introduction. */
+[data-bear="den"] :is(h1, .intro),
+[data-bear="full"] :is(h1, .intro) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+[data-bear="den"] {
+  --around-slider: 17rem;
+  --column-width: 4rem;
+}
+
+[data-bear="den"] main {
+  grid-template:
+    "header header" auto
+    "den control" auto
+    "start start" auto
+    "shelf shelf" auto
+    "settings settings" auto / minmax(0, 1fr) auto;
+}
+
+[data-bear="den"] .control {
+  gap: var(--space-2);
+}
+
+/* The celebration: the shelf moves up, with the bear behind it. */
+[data-bear="full"] {
+  --around-slider: 30.5rem;
+}
+
+[data-bear="full"] .shelf-panel {
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+[data-bear="full"] main {
+  grid-template: "header" auto "shelf" auto "control" auto "start" auto "settings" auto / minmax(0, 1fr);
+}
+
+/* The bear is partly behind its jars, which keeps the Stop button on a small
+   screen. */
+#shelf #celebration {
+  width: 43%;
+  margin: 0 auto -21%;
+  padding-top: var(--space-2);
+}
+
+[data-bear="full"] #celebration {
+  animation: fade-in 4s ease-out;
+}
+
+html:not([data-bear="full"]) #celebration {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  [data-bear="den"] main {
+    grid-template:
+      "header control" auto
+      "den control" 1fr
+      "den start" auto
+      "shelf shelf" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+
+  [data-bear="full"] main {
+    grid-template:
+      "header control" auto
+      "shelf control" 1fr
+      "shelf start" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+}
+
+@media (min-width: 640px) and (max-height: 599px) {
+  [data-bear] {
+    --around-slider: 12rem;
+    --column-width: 4.5rem;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 600px) {
+  /* The bear gets the space of the settings, which go below the edge. */
+  [data-bear="den"] {
+    --around-slider: 18rem;
+    --column-width: 6.5rem;
+    --slider-height: clamp(8rem, 100dvh - var(--around-slider), 24rem);
+  }
+
+  [data-bear="full"] {
+    --around-slider: 26rem;
+  }
+
+  #shelf #celebration {
+    width: 55%;
+  }
+
+  [data-bear="den"] main {
+    grid-template:
+      "header control" auto
+      "den control" 1fr
+      "shelf control" auto
+      "shelf start" auto
+      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
+  }
+}
+
+#clear-shelf {
+  max-width: min(22rem, 100vw - 2rem);
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-panel);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#clear-shelf::backdrop {
+  background: rgb(15 30 30 / 0.6);
+}
+
+#clear-shelf form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

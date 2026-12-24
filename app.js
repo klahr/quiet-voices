@@ -1,12 +1,12 @@
 import { createAlert } from './alert.js';
 import { createAuto, effectiveLimit } from './auto.js';
-import { createGarden } from './garden.js';
-import { showGarden } from './garden-view.js';
+import { createBear } from './bear.js';
+import { showBear } from './bear-view.js';
 import { createKidsView } from './kids-view.js';
 import { INTERRUPTED_MESSAGE, SCREEN_NOTE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
-import { loadFlowers, loadLimit, saveFlowers, saveLimit } from './settings.js';
+import { loadJars, loadLimit, removeOldFlowers, saveJars, saveLimit } from './settings.js';
 import { setUpSoundPicker } from './sound-picker.js';
 import { createWakeLock } from './wake-lock.js';
 
@@ -19,9 +19,9 @@ const levelNumber = document.getElementById('level-number');
 const limitSlider = document.getElementById('limit');
 const limitNumber = document.getElementById('limit-number');
 const autoSwitch = document.getElementById('auto');
-const growButton = document.getElementById('grow');
-const newGardenButton = document.getElementById('new-garden');
-const clearDialog = document.getElementById('clear-garden');
+const bedtimeButton = document.getElementById('bedtime');
+const startOverButton = document.getElementById('start-over');
+const clearDialog = document.getElementById('clear-shelf');
 const kidsViewButton = document.getElementById('kids-view');
 const leaveKidsViewButton = document.getElementById('leave-kids-view');
 
@@ -32,7 +32,7 @@ const alert = createAlert();
 const auto = createAuto();
 // How much Auto lowers the limit right now. Always 0 in manual mode.
 let extra = 0;
-const garden = createGarden(loadFlowers());
+const bear = createBear(loadJars());
 const player = createPlayer();
 let soundPlaying = false;
 
@@ -111,8 +111,8 @@ function handleLevel(level, readBands) {
     showState('quiet', 'Nice and quiet');
   }
   if (result.alert) playSound();
-  if (garden.update({ ...result, now })) saveFlowers(garden.state().flowers);
-  showGarden(garden.state());
+  if (bear.update({ ...result, now })) saveJars(bear.state().jars);
+  showBear(bear.state());
 }
 
 function showStopped(message) {
@@ -120,8 +120,8 @@ function showStopped(message) {
   alert.reset();
   auto.reset();
   setExtra(0);
-  garden.pause();
-  showGarden(garden.state());
+  bear.pause();
+  showBear(bear.state());
   player.stop();
   screenLock.stop();
   setListeningSession(false);
@@ -197,10 +197,10 @@ testSoundButton.addEventListener('click', () => {
   playSound();
 });
 
-growButton.addEventListener('click', () => {
-  garden.startRound();
-  showGarden(garden.state());
-  // The button can be below the edge of the screen, and the plant is at the top.
+bedtimeButton.addEventListener('click', () => {
+  bear.startRound();
+  showBear(bear.state());
+  // The button can be below the edge of the screen, and the bear is at the top.
   window.scrollTo(0, 0);
   startIfNeeded();
 });
@@ -209,16 +209,16 @@ kidsViewButton.addEventListener('click', kidsView.enter);
 leaveKidsViewButton.addEventListener('click', kidsView.leave);
 
 // Not `confirm`, which would stop the page from listening while it is open.
-newGardenButton.addEventListener('click', () => {
+startOverButton.addEventListener('click', () => {
   clearDialog.returnValue = '';
   clearDialog.showModal();
 });
 
 clearDialog.addEventListener('close', () => {
   if (clearDialog.returnValue !== 'clear') return;
-  garden.clear();
-  saveFlowers(garden.state().flowers);
-  showGarden(garden.state());
+  bear.clear();
+  saveJars(bear.state().jars);
+  showBear(bear.state());
 });
 
 limitSlider.addEventListener('input', () => {
@@ -231,9 +231,10 @@ autoSwitch.addEventListener('change', () => {
   setExtra(0);
 });
 
+removeOldFlowers();
 limitSlider.value = loadLimit();
 showLimit();
-showGarden(garden.state());
+showBear(bear.state());
 setListeningSession(false);
 showState('idle', 'Tap Start to listen.');
 startButton.disabled = false;
