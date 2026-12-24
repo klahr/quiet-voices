@@ -3,6 +3,7 @@ import { INTERRUPTED_MESSAGE, startErrorMessage, unsupportedMessage } from './me
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
 import { loadLimit, saveLimit } from './settings.js';
+import { setUpSoundPicker } from './sound-picker.js';
 
 const startButton = document.getElementById('start');
 const testSoundButton = document.getElementById('test-sound');
@@ -43,10 +44,12 @@ function showState(state, message) {
 async function playSound() {
   if (soundPlaying) return;
   soundPlaying = true;
+  testSoundButton.textContent = 'Stop sound';
   try {
     await player.play();
   } finally {
     soundPlaying = false;
+    testSoundButton.textContent = 'Test sound';
   }
 }
 
@@ -88,6 +91,8 @@ async function start() {
   try {
     // Before the microphone, while this is still part of the tap.
     setListeningSession(true);
+    // The microphone would be ignored until a sound being tested ends.
+    player.stopSound();
     player.enable();
     alert.reset();
     stopMicrophone = await startMicrophone({
@@ -112,6 +117,11 @@ startButton.addEventListener('click', () => {
 });
 
 testSoundButton.addEventListener('click', () => {
+  // A sound file can be long, so a second tap stops it.
+  if (soundPlaying) {
+    player.stopSound();
+    return;
+  }
   player.enable();
   playSound();
 });
@@ -127,3 +137,4 @@ setListeningSession(false);
 showState('idle', 'Tap Start to listen.');
 startButton.disabled = false;
 testSoundButton.disabled = !window.AudioContext;
+setUpSoundPicker(player.setSound);

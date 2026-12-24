@@ -19,7 +19,7 @@ A simple web page for a phone that listens through the microphone and plays a so
 - Play a sound when the volume stays above the limit for about 1 second, so a single bang or cough is ignored.
 - After an alert, wait 10 seconds before it can alert again, even if the noise continues.
 - The alert sound itself must not trigger another alert.
-- A built-in default sound, which can be replaced with a sound file from the phone.
+- A built-in default sound, which can be replaced with a sound file from the phone (at most 10 MB, so that the phone doesn't run out of memory).
 - A big color change the children can see: green when quiet, red when too loud.
 - Keep the screen awake while listening, where the browser supports it.
 - Show a clear message if the microphone is blocked or listening stops.

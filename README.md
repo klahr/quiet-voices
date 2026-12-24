@@ -2,7 +2,7 @@
 
 A web page for a phone that listens through the microphone and plays a sound when voices get too loud, to remind children at home to speak more quietly. [BRIEF.md](BRIEF.md) describes the full plan.
 
-The page is under construction. It listens, turns green or red, and plays a chime when it stays too loud. Choosing your own sound, the Auto mode and keeping the screen awake are still to come.
+The page is under construction. It listens, turns green or red, and plays a sound when it stays too loud: a built-in chime or a sound file from the phone, which never leaves it. The Auto mode and keeping the screen awake are still to come.
 
 ## Run
 

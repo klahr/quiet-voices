@@ -33,6 +33,16 @@
       <button id="start" type="button" disabled>Start</button>
       <button id="test-sound" class="secondary" type="button" disabled>Test sound</button>
     </div>
+    <div class="sound">
+      <p>Alert sound: <strong id="sound-name">Default sound</strong></p>
+      <div class="sound-buttons">
+        <button id="choose-sound" class="secondary" type="button" disabled>Choose file</button>
+        <button id="default-sound" class="secondary" type="button" disabled>Use default</button>
+      </div>
+      <!-- Endings too, because phones don't always know a file's type. -->
+      <input id="sound-file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" aria-label="Sound file" hidden>
+      <p id="sound-message" role="status"></p>
+    </div>
   </main>
 </body>
 </html>

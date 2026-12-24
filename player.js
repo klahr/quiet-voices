@@ -18,6 +18,8 @@ export function createPlayer() {
   let context = null;
   // Ends the sound that is playing. Null when there is none.
   let finish = null;
+  // The parent's own sound. Null for the default.
+  let customSound = null;
 
   /** Allows playback from now on. Call this directly from a tap. */
   function enable() {
@@ -25,12 +27,18 @@ export function createPlayer() {
     context.resume().catch(() => {});
   }
 
+  /** Sets the AudioBuffer to play from now on, or null for the default. */
+  function setSound(sound) {
+    stopSound();
+    customSound = sound;
+  }
+
   /** Plays the sound. The promise resolves when it ends, also if stopped. */
   function play() {
     // The phone may have paused playback since the tap.
     context.resume().catch(() => {});
     const source = context.createBufferSource();
-    source.buffer = createChime(context);
+    source.buffer = customSound ?? createChime(context);
     source.connect(context.destination);
 
     return new Promise((resolve) => {
@@ -49,14 +57,19 @@ export function createPlayer() {
     });
   }
 
+  /** Stops only the sound that is playing, if any. */
+  function stopSound() {
+    finish?.();
+  }
+
   /** Stops any sound and playback, until `enable` is called again. */
   function stop() {
-    finish?.();
+    stopSound();
     context?.close().catch(() => {});
     context = null;
   }
 
-  return { enable, play, stop };
+  return { enable, setSound, play, stopSound, stop };
 }
 
 function createChime(context) {

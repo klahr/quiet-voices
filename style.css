@@ -94,6 +94,22 @@ button.secondary {
   font-size: 1.125rem;
 }
 
+.sound {
+  /* File names can be long and without spaces. */
+  overflow-wrap: anywhere;
+}
+
+.sound-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.sound-buttons button {
+  min-height: 3rem;
+}
+
 button:disabled {
   opacity: 0.5;
 }
