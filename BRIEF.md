@@ -1,0 +1,63 @@
+# Quiet Voices
+A simple web page for a phone that listens through the microphone and plays a sound when the volume goes above a set limit, to remind children at home to lower their voices.
+
+## Users & purpose
+- A parent sets it up at home and leaves it running.
+- The goal is to remind children to speak more quietly.
+- It runs mainly on a phone.
+- The children may move around the room while it listens.
+
+## Core features
+- A Start button that asks for microphone permission, begins listening and enables sound playback.
+- Show a live volume meter with a slider next to it to set the limit. The level is relative, not calibrated dB, because browsers can't measure true sound pressure.
+- Manual mode is the default and must work well.
+- An Auto switch, off at first and marked "experimental". When on, it tries to be more sensitive to voices that sound far away, so that children farther from the phone don't get away with being loud.
+  - This is a best-effort guess: a single microphone can't measure distance reliably.
+  - The slider still adjusts sensitivity in Auto.
+  - Cap the extra sensitivity, to limit false alerts from quiet voices nearby.
+  - The first version ships even if Auto works poorly, as long as manual mode works well.
+- Play a sound when the volume stays above the limit for about 1 second, so a single bang or cough is ignored.
+- After an alert, wait 10 seconds before it can alert again, even if the noise continues.
+- The alert sound itself must not trigger another alert.
+- A built-in default sound, which can be replaced with a sound file from the phone.
+- A big color change the children can see: green when quiet, red when too loud.
+- Keep the screen awake while listening, where the browser supports it.
+- Show a clear message if the microphone is blocked or listening stops.
+
+## Data & storage
+- The limit and the custom sound are saved for next time, only on the phone.
+- The custom sound is never uploaded.
+
+## Platform & stack
+- Plain HTML, CSS and JavaScript with no build step.
+- Must work in iPhone Safari and Android Chrome.
+- The page needs to stay open with the screen on while listening.
+- Where the browser allows it, turn off automatic gain control and noise suppression on the microphone, so they don't distort the level.
+
+## Auth & accounts
+No accounts or login. Anyone who opens the page can use it.
+
+## Deployment & hosting
+GitHub Pages, which provides the HTTPS needed for microphone access. Use relative paths so the page works under a repository subpath.
+
+## Out of scope
+- Accounts and a backend server.
+- Calibrated dB measurement.
+- Measuring the actual distance to a speaker.
+- Listening with the screen locked or the page in the background.
+- Recording, storing or sending microphone audio.
+- Native iPhone or Android apps.
+
+## How to run and check
+- Install: nothing to install for the page. Python 3 is used for the local server and Node.js for tests.
+- Run: `python3 -m http.server 8000`, then open `http://localhost:8000`.
+- Build: none.
+- Test: `node --test`. Keep the alert timing logic (1-second trigger, 10-second wait) and the Auto level adjustment separate from the browser code so they can be tested.
+- Before finishing a change:
+  - Run the tests.
+  - Open the page locally and check for console errors.
+  - Check that the meter, slider, Auto switch, alert, colors and saved settings work.
+- On real phones (using the GitHub Pages address): check iPhone Safari and Android Chrome, including microphone permission, sound playback (also with the iPhone's silent switch on), a custom sound file and the screen staying awake. Check manual and Auto mode with voices at different distances from the phone.
+
+## Open questions
+None blocking. How well Auto works needs to be judged by trying it at home.
