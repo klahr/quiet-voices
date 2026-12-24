@@ -13,8 +13,23 @@
   <main>
     <h1>Quiet Voices</h1>
     <p>Listens to the room and plays a sound when voices get too loud.</p>
-    <button id="start" type="button" disabled>Start</button>
     <p id="status" role="status"></p>
+    <div class="levels">
+      <div class="column">
+        <span id="level-label">Level</span>
+        <div id="meter" role="meter" aria-labelledby="level-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="fill"></div>
+          <div class="limit-line"></div>
+        </div>
+        <span id="level-number" class="number" aria-hidden="true">0</span>
+      </div>
+      <div class="column">
+        <label for="limit">Limit</label>
+        <input id="limit" type="range" min="0" max="100" step="1" value="60" autocomplete="off">
+        <span id="limit-number" class="number" aria-hidden="true">60</span>
+      </div>
+    </div>
+    <button id="start" type="button" disabled>Start</button>
   </main>
 </body>
 </html>

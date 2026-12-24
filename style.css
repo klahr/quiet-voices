@@ -2,6 +2,10 @@
   /* The whole page's background: change this one value to recolor it. */
   --page-background: #f3f4f6;
   --text: #1f2937;
+  --track: #d1d5db;
+  --meter-fill: #2563eb;
+  --slider-height: clamp(11rem, 32vh, 22rem);
+  --thumb-size: 3rem;
 }
 
 * {
@@ -64,6 +68,79 @@ button:disabled {
   opacity: 0.5;
 }
 
+.levels {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 6rem;
+  font-weight: 600;
+}
+
+.number {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The middle of the slider's thumb stops half a thumb from each end. The meter
+   is shorter by the same amount, so that both scales line up. */
+#meter {
+  --level: 0;
+  --limit: 60;
+  position: relative;
+  width: 4rem;
+  height: calc(var(--slider-height) - var(--thumb-size));
+  margin: calc(var(--thumb-size) / 2) 0;
+  background: var(--track);
+}
+
+.fill {
+  height: 100%;
+  background: var(--meter-fill);
+  transform: scaleY(calc(var(--level) / 100));
+  transform-origin: bottom;
+}
+
+.limit-line {
+  position: absolute;
+  right: -0.5rem;
+  bottom: calc(var(--limit) * 1%);
+  left: -0.5rem;
+  height: 4px;
+  background: var(--text);
+  transform: translateY(50%);
+}
+
+#limit {
+  /* Vertical, with the highest value at the top. */
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 4rem;
+  height: var(--slider-height);
+  margin: 0;
+  background: linear-gradient(var(--track), var(--track)) center / 0.75rem 100% no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+  /* Dragging moves the slider instead of scrolling the page. */
+  touch-action: none;
+}
+
+#limit::-webkit-slider-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Above the meter, so that a long message isn't below the edge of the screen. */
 #status {
-  min-height: 1.5em;
+  min-height: 3em;
 }

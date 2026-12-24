@@ -2,7 +2,7 @@
 
 A web page for a phone that listens through the microphone and plays a sound when voices get too loud, to remind children at home to speak more quietly. [BRIEF.md](BRIEF.md) describes the full plan.
 
-The page is under construction: it shows the layout, but doesn't listen yet.
+The page is under construction: it listens and shows the level next to the limit, but doesn't play a sound yet.
 
 ## Run
 
