@@ -199,6 +199,56 @@ button:disabled {
   appearance: none;
 }
 
+/* The label and the switch, with the explanation below both. */
+.auto {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  text-align: left;
+}
+
+.auto label {
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+
+#auto-help {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+}
+
+#auto {
+  width: 4rem;
+  height: 2.25rem;
+  margin: 0;
+  border: 2px solid var(--text);
+  border-radius: 1.125rem;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#auto::before {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: calc((2.25rem - 4px - 1.5rem) / 2);
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.2s;
+}
+
+#auto:checked {
+  background: var(--text);
+}
+
+#auto:checked::before {
+  background: var(--page-background);
+  transform: translateX(1.75rem);
+}
+
 /* Above the meter, so that a long message isn't below the edge of the screen. */
 #status {
   min-height: 3.5rem;

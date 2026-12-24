@@ -1,4 +1,5 @@
 import { createAlert } from './alert.js';
+import { createAuto, effectiveLimit } from './auto.js';
 import { INTERRUPTED_MESSAGE, SCREEN_NOTE, startErrorMessage, unsupportedMessage } from './messages.js';
 import { startMicrophone } from './microphone.js';
 import { createPlayer, setListeningSession } from './player.js';
@@ -14,11 +15,15 @@ const meter = document.getElementById('meter');
 const levelNumber = document.getElementById('level-number');
 const limitSlider = document.getElementById('limit');
 const limitNumber = document.getElementById('limit-number');
+const autoSwitch = document.getElementById('auto');
 
 // Stops the microphone. Null when not listening.
 let stopMicrophone = null;
 
 const alert = createAlert();
+const auto = createAuto();
+// How much Auto lowers the limit right now. Always 0 in manual mode.
+let extra = 0;
 const player = createPlayer();
 let soundPlaying = false;
 
@@ -37,9 +42,20 @@ function showLevel(level) {
   levelNumber.textContent = rounded;
 }
 
+function currentLimit() {
+  return effectiveLimit(Number(limitSlider.value), extra);
+}
+
+// The line on the meter shows the limit in use, which Auto can lower.
 function showLimit() {
-  meter.style.setProperty('--limit', limitSlider.value);
+  meter.style.setProperty('--limit', currentLimit());
   limitNumber.textContent = limitSlider.value;
+}
+
+function setExtra(value) {
+  if (extra === value) return;
+  extra = value;
+  showLimit();
 }
 
 // Colors the page and says the same in words. `state` is 'idle' (not
@@ -63,12 +79,14 @@ async function playSound() {
   }
 }
 
-function handleLevel(level) {
+function handleLevel(level, readBands) {
   showLevel(level);
+  const now = performance.now();
+  setExtra(auto.update({ readBands, now, soundPlaying }));
   const result = alert.update({
     level,
-    limit: Number(limitSlider.value),
-    now: performance.now(),
+    limit: currentLimit(),
+    now,
     soundPlaying,
   });
   if (result.tooLoud) {
@@ -82,6 +100,8 @@ function handleLevel(level) {
 function showStopped(message) {
   stopMicrophone = null;
   alert.reset();
+  auto.reset();
+  setExtra(0);
   player.stop();
   screenLock.stop();
   setListeningSession(false);
@@ -107,6 +127,7 @@ async function start() {
     player.enable();
     screenLock.start();
     alert.reset();
+    auto.reset();
     stopMicrophone = await startMicrophone({
       onLevel: handleLevel,
       onInterrupted: () => showStopped(INTERRUPTED_MESSAGE),
@@ -141,6 +162,11 @@ testSoundButton.addEventListener('click', () => {
 limitSlider.addEventListener('input', () => {
   showLimit();
   saveLimit(limitSlider.value);
+});
+
+autoSwitch.addEventListener('change', () => {
+  auto.setOn(autoSwitch.checked);
+  setExtra(0);
 });
 
 limitSlider.value = loadLimit();
