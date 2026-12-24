@@ -241,13 +241,16 @@
   fill: #c4946a;
 }
 
-.spot .jar,
-.spot.filled .outline {
-  display: none;
+/* Slow and plain in both directions: losing a jar must be clear, but not fun
+   to watch. */
+.jar,
+.outline {
+  transition: opacity 2s ease-in-out;
 }
 
-.spot.filled .jar {
-  display: inline;
+.spot:not(.filled) .jar,
+.spot.filled .outline {
+  opacity: 0;
 }
 
 /* One drawing for each pose. They only fade: waking the bear must not be fun
@@ -309,8 +312,9 @@
   clip-path: inset(50%);
 }
 
+/* Also leaves room for the shelf, so that the children see it change. */
 [data-bear="den"] {
-  --around-slider: 17rem;
+  --around-slider: 24.25rem;
   --column-width: 4rem;
 }
 
@@ -362,8 +366,8 @@ html:not([data-bear="full"]) #celebration {
     grid-template:
       "header control" auto
       "den control" 1fr
-      "den start" auto
-      "shelf shelf" auto
+      "shelf control" auto
+      "shelf start" auto
       "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
   }
 
@@ -381,6 +385,16 @@ html:not([data-bear="full"]) #celebration {
     --around-slider: 12rem;
     --column-width: 4.5rem;
   }
+
+  /* A small shelf, so that it fits below the den on the normal page. */
+  [data-bear="den"] .shelf-panel {
+    padding: var(--space-1);
+  }
+
+  [data-bear="den"]:not([data-view="kids"]) #shelf svg {
+    width: 13rem;
+    margin: 0 auto;
+  }
 }
 
 @media (min-width: 640px) and (min-height: 600px) {
@@ -397,15 +411,6 @@ html:not([data-bear="full"]) #celebration {
 
   #shelf #celebration {
     width: 55%;
-  }
-
-  [data-bear="den"] main {
-    grid-template:
-      "header control" auto
-      "den control" 1fr
-      "shelf control" auto
-      "shelf start" auto
-      "settings settings" auto / minmax(0, 3fr) minmax(13rem, 2fr);
   }
 }
 

@@ -25,18 +25,19 @@ A simple web page for a phone that listens through the microphone and plays a so
 - Keep the screen awake while listening, where the browser supports it.
 - Show a clear message if the microphone is blocked or listening stops.
 - A sleeping bear that must not be woken, as a game the children share:
-  - The parent taps "Put the bear to bed" to begin a round. This also starts listening if needed. Alerts work without a round too.
-  - The bear is rested after 5 minutes of accumulated quiet time. Normal talking under the limit counts fully; silence is never worth more.
+  - The parent taps "Put the bear to bed" to begin a game, which goes on until the shelf is full. This also starts listening if needed. Alerts work without a game too.
+  - Every 5 minutes of accumulated quiet time without waking the bear fills one honey jar. The happy bear shows its honey for a moment, and the next night begins by itself. Normal talking under the limit counts fully; silence is never worth more.
   - Progress is only shown in pictures: the night outside the den slowly turns into morning.
-  - While it is too loud, the bear stirs. An alert wakes it, sleepy and grumpy, until it is quiet again. Progress pauses while it is too loud, while a sound plays and while the page isn't listening. It is never lost, and a round never fails.
+  - While it is too loud, the bear stirs. This costs nothing. Time pauses while it is too loud, while a sound plays and while the page isn't listening.
+  - An alert wakes the bear, sleepy and grumpy, until it is quiet again. This takes one jar, never below zero, and the 5 minutes start over. One waking costs one jar, however long the noise goes on: only waking a sleeping bear costs another. Alerts without a game cost nothing.
   - The loud response stays dull and the quiet one delightful, so that children don't shout to trigger it. The bear is never scary, and waking it is never funny.
-  - In the morning the bear wakes by itself, happy, and earns a honey jar. This ends the round, so an empty room can't fill the shelf.
-  - Five honey jars fill the shelf. The page then shows a calm celebration, and the parent can start over after confirming.
-  - No scores per child, countdowns, streaks or penalties: one microphone can't tell who was loud.
+  - A lost jar fades calmly to its empty outline, without any other effect.
+  - The fifth jar fills the shelf and ends the game. The page then shows a calm celebration, and later alerts take nothing. The parent can start over after confirming.
+  - No scores per child, countdowns or streaks: one microphone can't tell who was loud.
 - A kids' view, opened with a button on the normal page, that shows only pictures and colors:
   - The scene fills the screen, with the bear large in the middle and the shelf below it, or the celebration when the shelf is full. No text, meter, settings or Start/Stop.
-  - Between rounds, a large yawning bear to tap does the same as "Put the bear to bed". Each round needs its own tap. Starting over is only possible on the normal page.
-  - Opening it starts listening if needed, but not a round. Opening and closing it never interrupts listening or a round.
+  - When no game is running, a large yawning bear to tap does the same as "Put the bear to bed". One tap is enough for the whole shelf. Starting over is only possible on the normal page.
+  - Opening it starts listening if needed, but not a game. Opening and closing it never interrupts listening or a game.
   - It uses the browser's fullscreen where that is allowed, and otherwise fills the page. Leaving fullscreen, Esc or a small icon in the corner closes it.
   - If listening can't start or stops, the normal page comes back with the message.
   - It isn't saved: a reload opens the normal page.
@@ -48,13 +49,13 @@ A simple web page for a phone that listens through the microphone and plays a so
 - The bear's poses differ in shape and face, not only in color: asleep under its blanket, stirring with its head up and a frown, sitting awake with heavy eyelids, and sitting happily with its honey.
 - The charm is in the sleeping bear: slow breathing, gentle Zs and a night sky. The other poses don't move.
 - Only the picture of the den goes from night to morning. It turns dull dark red when it is too loud, so that the state is equally clear at any time of the night.
-- On a small phone, the status, meter, slider and Start/Stop fit without scrolling, also during a round.
+- On a small phone, the status, meter, slider and Start/Stop fit without scrolling. During a game the shelf does too, so that the children see a jar come or go.
 - Colors, spacing, corners, shadows and type sizes are CSS custom properties at the top of `style.css` and `bear.css`. No external fonts, images or libraries.
 
 ## Data & storage
 - The limit and the custom sound are saved for next time, only on the phone.
 - The custom sound is never uploaded.
-- The number of honey jars is saved, only on the phone. An unfinished round is lost when the page is reloaded.
+- The number of honey jars is saved, only on the phone, each time one is earned or lost. The current night is lost when the page is reloaded, and the game needs a new tap.
 
 ## Platform & stack
 - Plain HTML, CSS and JavaScript with no build step.

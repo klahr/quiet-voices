@@ -111,6 +111,7 @@ function handleLevel(level, readBands) {
     showState('quiet', 'Nice and quiet');
   }
   if (result.alert) playSound();
+  // True for a lost jar as well as for a new one.
   if (bear.update({ ...result, now })) saveJars(bear.state().jars);
   showBear(bear.state());
 }
@@ -198,7 +199,7 @@ testSoundButton.addEventListener('click', () => {
 });
 
 bedtimeButton.addEventListener('click', () => {
-  bear.startRound();
+  bear.startGame();
   showBear(bear.state());
   // The button can be below the edge of the screen, and the bear is at the top.
   window.scrollTo(0, 0);

@@ -22,7 +22,7 @@ export function showBear(state) {
   if (key === shown) return;
   shown = key;
 
-  const { jars, full, inRound, pose, morning } = state;
+  const { jars, full, inGame, pose, morning } = state;
   // 'full' shows the celebration, 'den' the bear in its den.
   document.documentElement.dataset.bear = full ? 'full' : pose ? 'den' : 'none';
 
@@ -37,6 +37,6 @@ export function showBear(state) {
     ? `The shelf is full, with ${SHELF_SIZE} honey jars and a happy bear`
     : `Shelf with ${jars} of ${SHELF_SIZE} honey jars`);
 
-  bedtimeButton.hidden = inRound || full;
+  bedtimeButton.hidden = inGame || full;
   startOverButton.hidden = !full;
 }

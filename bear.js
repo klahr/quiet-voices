@@ -1,5 +1,7 @@
-// How much quiet time the bear needs to be rested.
-export const ROUND_MS = 5 * 60 * 1000;
+// How much quiet time a night takes, and how long the happy bear is shown at
+// the beginning of the next one.
+export const NIGHT_MS = 5 * 60 * 1000;
+export const RESTED_MS = 8000;
 // How many honey jars fill the shelf.
 export const SHELF_SIZE = 5;
 // Levels normally arrive many times a second. A longer gap means that the page
@@ -7,23 +9,25 @@ export const SHELF_SIZE = 5;
 export const MAX_GAP_MS = 1000;
 
 /**
- * The game: a bear sleeps while voices stay under the limit, until it is
- * rested and earns a jar of honey. Only being too loud disturbs it, so talking
- * normally is as good as silence. `jars` is how many it already has.
+ * The game: a bear sleeps while voices stay under the limit. Every night it
+ * isn't woken gives a jar of honey, and waking it takes one. Only being too
+ * loud disturbs it, so talking normally is as good as silence. `jars` is how
+ * many it already has.
  */
 export function createBear(jars = 0) {
-  let inRound = false;
-  // 'asleep', 'stirring' or 'awake' during a round. Stays 'rested' after it,
-  // until the next one. Null before the first.
+  let inGame = false;
+  // 'asleep', 'stirring', 'awake' or, after a whole night, 'rested'. Null
+  // before the first game.
   let pose = null;
+  // Since the beginning of the night.
   let quietMs = 0;
   // The time of the previous update, or null if that wasn't quiet time.
   let lastQuiet = null;
 
   /** Puts the bear to bed, unless it already is or the shelf is full. */
-  function startRound() {
-    if (inRound || jars >= SHELF_SIZE) return;
-    inRound = true;
+  function startGame() {
+    if (inGame || jars >= SHELF_SIZE) return;
+    inGame = true;
     pose = 'asleep';
     quietMs = 0;
     lastQuiet = null;
@@ -31,36 +35,47 @@ export function createBear(jars = 0) {
 
   /**
    * Call this for every measured level, with the result of the alert's
-   * `update` and the time in milliseconds. Returns true when the bear is
-   * rested, which earns a jar and ends the round.
+   * `update` and the time in milliseconds. Returns true when the number of
+   * jars changes. The jar that fills the shelf ends the game.
    */
   function update({ now, tooLoud, alert, ignored }) {
-    if (!inRound) return false;
+    if (!inGame) return false;
 
     if (tooLoud || ignored) {
-      if (alert) pose = 'awake';
-      else if (tooLoud && pose === 'asleep') pose = 'stirring';
       lastQuiet = null;
+      if (alert) return wake();
+      if (tooLoud && pose === 'asleep') pose = 'stirring';
       return false;
     }
 
-    pose = 'asleep';
     const elapsed = lastQuiet === null ? 0 : now - lastQuiet;
     lastQuiet = now;
     if (elapsed > 0 && elapsed <= MAX_GAP_MS) quietMs += elapsed;
-    if (quietMs < ROUND_MS) return false;
+    if (pose !== 'rested' || quietMs >= RESTED_MS) pose = 'asleep';
+    if (quietMs < NIGHT_MS) return false;
 
-    inRound = false;
     pose = 'rested';
+    quietMs = 0;
     jars += 1;
+    inGame = jars < SHELF_SIZE;
     return true;
   }
 
-  /** Call this when listening stops. The next update continues the round. */
+  /** Returns whether it costs a jar, which only waking a sleeping bear does. */
+  function wake() {
+    const wasSleeping = pose === 'asleep' || pose === 'stirring';
+    pose = 'awake';
+    quietMs = 0;
+    if (!wasSleeping || jars === 0) return false;
+    jars -= 1;
+    return true;
+  }
+
+  /** Call this when listening stops. The next update continues the game. */
   function pause() {
-    if (!inRound) return;
+    if (!inGame) return;
     lastQuiet = null;
-    pose = 'asleep';
+    if (pose !== 'rested') pose = 'asleep';
   }
 
   /** Empties a full shelf, so that a new one can begin. */
@@ -75,9 +90,9 @@ export function createBear(jars = 0) {
    * at night to 1 in small steps, so that the picture isn't redrawn all the time.
    */
   function state() {
-    const morning = Math.floor((quietMs / ROUND_MS) * 100) / 100;
-    return { jars, full: jars >= SHELF_SIZE, inRound, pose, morning: Math.min(1, morning) };
+    const morning = pose === 'rested' ? 1 : Math.floor((quietMs / NIGHT_MS) * 100) / 100;
+    return { jars, full: jars >= SHELF_SIZE, inGame, pose, morning };
   }
 
-  return { startRound, update, pause, clear, state };
+  return { startGame, update, pause, clear, state };
 }

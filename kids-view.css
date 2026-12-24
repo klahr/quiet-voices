@@ -108,11 +108,6 @@
   to { transform: scale(1.08); }
 }
 
-/* After a round, the button is next to the rested bear. */
-[data-view="kids"][data-bear="den"] {
-  --bedtime-size: 6.5rem;
-}
-
 /* The celebration gets the whole view. */
 [data-view="kids"][data-bear="full"] {
   --shelf-width: min(var(--wide), 1.8 * var(--high), 60rem);
@@ -128,31 +123,6 @@
 
 [data-view="kids"] #shelf #celebration {
   width: 60%;
-}
-
-@media (max-aspect-ratio: 4/3) {
-  [data-view="kids"][data-bear="den"]:has(#bedtime:not([hidden])) {
-    --den-size: min(var(--wide), var(--high) - 0.26 * var(--shelf-width) - var(--bedtime-size) - 2 * var(--space-4));
-  }
-
-  [data-view="kids"][data-bear="den"]:has(#bedtime:not([hidden])) main {
-    grid-template: "den" auto "bedtime" auto "shelf" auto / auto;
-  }
-
-  [data-view="kids"][data-bear="den"] #bedtime:not([hidden]) {
-    grid-area: bedtime;
-  }
-}
-
-@media not all and (max-aspect-ratio: 4/3) {
-  [data-view="kids"][data-bear="den"] {
-    --bedtime-size: min(max(6.5rem, 0.35 * var(--den-size)), (var(--wide) - var(--den-size)) / 2 - var(--space-5));
-  }
-
-  [data-view="kids"][data-bear="den"] #bedtime:not([hidden]) {
-    align-self: center;
-    margin-left: calc(var(--den-size) + var(--bedtime-size) + 2 * var(--space-5));
-  }
 }
 
 @media (orientation: landscape) {

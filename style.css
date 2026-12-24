@@ -215,7 +215,7 @@ body {
 }
 
 /* Phones: one column, and the den next to the control. bear.css changes
-   the areas during and after a round. */
+   the areas during and after a game. */
 main {
   display: grid;
   grid-template: "header" auto "control" auto "start" auto "shelf" auto "settings" auto / minmax(0, 1fr);
