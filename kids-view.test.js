@@ -10,7 +10,7 @@ function setUp({ fullscreen = 'supported', onOpen = () => {} } = {}) {
   const document = new EventTarget();
   const element = {};
   const changes = [];
-  const browser = { starting: false, requests: 0 };
+  const browser = { starting: false, requests: 0, fullscreen };
   const change = (value) => {
     document.fullscreenElement = value;
     document.dispatchEvent(new Event('fullscreenchange'));
@@ -20,8 +20,8 @@ function setUp({ fullscreen = 'supported', onOpen = () => {} } = {}) {
   if (fullscreen !== 'missing') {
     element.requestFullscreen = async () => {
       browser.requests += 1;
-      if (fullscreen === 'refused') throw new TypeError('Refused');
-      if (fullscreen === 'supported') change(element);
+      if (browser.fullscreen === 'refused') throw new TypeError('Refused');
+      if (browser.fullscreen === 'supported') change(element);
     };
   }
   const view = createKidsView({
@@ -94,6 +94,45 @@ test('stays open when the microphone question ends fullscreen, and fills the scr
   assert.equal(browser.requests, 2);
   browser.endFullscreen();
   assert.deepEqual(browser.changes, [true, false]);
+});
+
+test('fills the screen at the next tap when the browser first refuses', async () => {
+  const browser = setUp({ fullscreen: 'refused' });
+  browser.view.enter();
+  await settle();
+  browser.tap();
+  await settle();
+  assert.equal(browser.requests, 2);
+
+  browser.fullscreen = 'supported';
+  browser.tap();
+  await settle();
+  assert.ok(browser.document.fullscreenElement);
+  browser.tap();
+  assert.equal(browser.requests, 3);
+  assert.deepEqual(browser.changes, [true]);
+});
+
+test('fills the screen once the microphone question is answered', async () => {
+  const browser = setUp({ fullscreen: 'refused' });
+  browser.view.enter();
+  await settle();
+  browser.fullscreen = 'supported';
+  browser.view.retryFullscreen();
+  await settle();
+  assert.ok(browser.document.fullscreenElement);
+  browser.view.retryFullscreen();
+  assert.equal(browser.requests, 2);
+});
+
+test('does not try again when the browser refuses after closing', async () => {
+  const browser = setUp({ fullscreen: 'refused' });
+  browser.view.enter();
+  browser.view.leave();
+  await settle();
+  browser.tap();
+  browser.view.retryFullscreen();
+  assert.equal(browser.requests, 1);
 });
 
 test('does not fill the screen after closing', async () => {

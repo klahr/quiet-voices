@@ -155,6 +155,8 @@ async function start() {
       onInterrupted: () => showStopped(INTERRUPTED_MESSAGE),
     });
     startButton.textContent = 'Stop';
+    // The question about the microphone can have prevented it.
+    kidsView.retryFullscreen();
   } catch (error) {
     showStopped(startErrorMessage(error));
   } finally {

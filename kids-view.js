@@ -11,7 +11,8 @@ export function createKidsView({ document, element, isStarting, onChange }) {
   let open = false;
   // Whether the open view fills the screen.
   let filling = false;
-  // Whether to fill the screen again at the next tap, which browsers require.
+  // Whether to try again to fill the screen, at the latest at the next tap,
+  // which browsers can require.
   let refill = false;
 
   async function fill() {
@@ -19,7 +20,9 @@ export function createKidsView({ document, element, isStarting, onChange }) {
     try {
       await element.requestFullscreen?.({ navigationUI: 'hide' });
     } catch {
-      // Refused: the view fills the page instead.
+      // Refused, for example because of the question about the microphone. The
+      // view fills the page until it works.
+      if (open) refill = true;
     }
   }
 
@@ -68,9 +71,12 @@ export function createKidsView({ document, element, isStarting, onChange }) {
     if (event.key === 'Escape') leave();
   });
 
-  document.addEventListener('click', () => {
+  /** Call this when the browser may allow fullscreen again. */
+  function retryFullscreen() {
     if (refill) fill();
-  });
+  }
 
-  return { enter, leave };
+  document.addEventListener('click', retryFullscreen);
+
+  return { enter, leave, retryFullscreen };
 }
